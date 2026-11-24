@@ -396,11 +396,11 @@ function App() {
       frame = 0;
       const y = window.scrollY;
       const desktop = window.innerWidth >= 600;
-      const rail = desktop && window.matchMedia(RAIL_QUERY).matches;
+      if (!desktop) return;
+      const rail = window.matchMedia(RAIL_QUERY).matches;
       setShowBackToTop(y > 500);
       if (y < 80 || y < last - 4) setHeaderHidden(false);
       else if (y > last + 4 && y > 160 && Date.now() > navLock.current) setHeaderHidden(true);
-      if (!desktop && window.innerHeight + y >= document.documentElement.scrollHeight - 4) setHeaderHidden(false);
       if (Math.abs(y - last) > 4) last = y;
       const line = window.innerHeight * 0.4;
       let current = "home";
@@ -413,12 +413,11 @@ function App() {
         // Rail layout: contact and projects sit in the first screen, profile and skills below it.
         const about = document.getElementById("about");
         current = (about && about.getBoundingClientRect().top <= line) || (atBottom && y > 0) ? "about" : "projects";
-      } else if (desktop) {
+      } else {
         // Profile, skills and contact share one row, so on desktop they are a single "about" entry.
         // The row sits at the very end of the page, so it may never reach the reading line: the bottom counts as "about" too.
-        if (rowIds.includes(current) || window.innerHeight + y >= document.documentElement.scrollHeight - 4) current = "about";
-      } else if (window.innerHeight + y >= document.documentElement.scrollHeight - 4) current = "contact";
-      else if (current === "skills") current = "about"; // On mobile the "Profilo" entry covers profile and skills.
+        if (rowIds.includes(current) || atBottom) current = "about";
+      }
       setActive(current);
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
@@ -457,7 +456,7 @@ function App() {
       </div>
     </div>
   );
-  const dockLinks = [
+  const railLinks = [
     { id: "projects", label: t.nav.projects, Icon: FaThLarge },
     { id: "about", label: t.nav.about, Icon: FaUser },
     { id: "contact", label: t.contact.primaryCta, Icon: FaEnvelope },
@@ -479,10 +478,16 @@ function App() {
     <div className={`hero-main${glass(isDesktop)}`}>
       <div className="hero-id">
         <button ref={avatarRef} type="button" className="avatar-button hero-avatar" data-hidden={photoState !== "closed"} aria-haspopup="dialog" aria-label={t.hero.openPhoto} onClick={() => setPhotoState("open")}><img src={PHOTO.thumb} alt="" width="72" height="72" /></button>
-        <div>
+        <div className="hero-meta">
           <p className="hero-name">{t.hero.name}</p>
           <p className="eyebrow">{t.hero.role}</p>
         </div>
+        {!isDesktop && (
+          <div className="more-wrap">
+            <button ref={moreButtonRef} type="button" className="glass hero-more" aria-haspopup="true" aria-expanded={moreOpen} aria-label={t.nav.more} title={t.nav.more} onClick={() => setMoreOpen(open => !open)}><FaEllipsisH aria-hidden="true" /></button>
+            {moreOpen && settingsMenu}
+          </div>
+        )}
       </div>
       <h1>{t.hero.headline[0]}<br /><span>{t.hero.headline[1]}</span></h1>
       <p className="hero-description">{t.hero.description}</p>
@@ -493,40 +498,35 @@ function App() {
     <div className={`portfolio${isRail ? " has-rail" : ""}`}>
       <div className="ambient" aria-hidden="true" />
       <a className="skip-link" href="#main">{t.nav.skip}</a>
+      {moreOpen && <div className="dock-menu-backdrop" onClick={closeMore} aria-hidden="true" />}
       {isRail && (
-        <>
-          {moreOpen && <div className="dock-menu-backdrop is-desktop" onClick={closeMore} aria-hidden="true" />}
-          <nav className="glass side-rail" aria-label={t.nav.navigation}>
-            <div className="side-rail-links">
-              {dockLinks.map(({ id, label, Icon }) => (
-                <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}><Icon aria-hidden="true" /><span>{label}</span></a>
-              ))}
-            </div>
-            <div className="more-wrap">
-              <button ref={moreButtonRef} type="button" className="side-rail-more" aria-haspopup="true" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><FaEllipsisH aria-hidden="true" /><span>{t.nav.more}</span></button>
-              {moreOpen && settingsMenu}
-            </div>
-          </nav>
-        </>
+        <nav className="glass side-rail" aria-label={t.nav.navigation}>
+          <div className="side-rail-links">
+            {railLinks.map(({ id, label, Icon }) => (
+              <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}><Icon aria-hidden="true" /><span>{label}</span></a>
+            ))}
+          </div>
+          <div className="more-wrap">
+            <button ref={moreButtonRef} type="button" className="side-rail-more" aria-haspopup="true" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><FaEllipsisH aria-hidden="true" /><span>{t.nav.more}</span></button>
+            {moreOpen && settingsMenu}
+          </div>
+        </nav>
       )}
       {isDesktop && !isRail && (
-        <>
-          {moreOpen && <div className="dock-menu-backdrop is-desktop" onClick={closeMore} aria-hidden="true" />}
-          <header className={`site-header${barHidden ? " is-hidden" : ""}`} onFocus={() => setHeaderHidden(false)}>
-            <div className="glass header-pill">
-              <nav className="desktop-nav" aria-label={t.nav.navigation}>
-                {links.map(link => (
-                  <a key={link.id} href={`#${link.id}`} onClick={keepBar} aria-current={active === link.id ? "location" : undefined}>{link.label}</a>
-                ))}
-                <a href="#contact" onClick={keepBar}>{t.contact.primaryCta}</a>
-              </nav>
-              <div className="more-wrap">
-                <button ref={moreButtonRef} type="button" className="icon-button header-more" aria-haspopup="true" aria-expanded={moreOpen} aria-label={t.nav.more} onClick={() => setMoreOpen(open => !open)}><FaEllipsisH aria-hidden="true" /></button>
-                {moreOpen && settingsMenu}
-              </div>
+        <header className={`site-header${barHidden ? " is-hidden" : ""}`} onFocus={() => setHeaderHidden(false)}>
+          <div className="glass header-pill">
+            <nav className="desktop-nav" aria-label={t.nav.navigation}>
+              {links.map(link => (
+                <a key={link.id} href={`#${link.id}`} onClick={keepBar} aria-current={active === link.id ? "location" : undefined}>{link.label}</a>
+              ))}
+              <a href="#contact" onClick={keepBar}>{t.contact.primaryCta}</a>
+            </nav>
+            <div className="more-wrap">
+              <button ref={moreButtonRef} type="button" className="icon-button header-more" aria-haspopup="true" aria-expanded={moreOpen} aria-label={t.nav.more} onClick={() => setMoreOpen(open => !open)}><FaEllipsisH aria-hidden="true" /></button>
+              {moreOpen && settingsMenu}
             </div>
-          </header>
-        </>
+          </div>
+        </header>
       )}
 
       <main id="main" className="page-width">
@@ -632,19 +632,6 @@ function App() {
       </footer>
       {dialog && <ProjectDialog projectId={dialog.id} projects={allProjects} t={t} closing={dialog.closing} onSelect={id => setDialog({ id, closing: false })} onClose={closeDialog} onExited={dialogExited} />}
       <PhotoViewer open={photoState === "open"} visible={photoState !== "closed"} originRef={avatarRef} alt={t.hero.imageAlt} closeLabel={t.hero.closePhoto} onClose={closePhoto} onExited={() => setPhotoState("closed")} />
-      {!isDesktop && (
-        <>
-          {moreOpen && <div className="dock-menu-backdrop" onClick={closeMore} aria-hidden="true" />}
-          {moreOpen && settingsMenu}
-          <nav className={`glass dock${barHidden ? " is-hidden" : ""}`} aria-label={t.nav.navigation} onFocus={() => setHeaderHidden(false)}>
-            {dockLinks.map(({ id, label, Icon }) => (
-              <a key={id} href={`#${id}`} onClick={keepBar} aria-label={label} title={label} aria-current={active === id ? "location" : undefined}><Icon aria-hidden="true" /></a>
-            ))}
-            <span className="dock-sep" aria-hidden="true" />
-            <button ref={moreButtonRef} type="button" className="dock-more" aria-haspopup="true" aria-expanded={moreOpen} aria-label={t.nav.more} title={t.nav.more} onClick={() => setMoreOpen(open => !open)}><FaEllipsisH aria-hidden="true" /></button>
-          </nav>
-        </>
-      )}
       {isDesktop && showBackToTop && <a href="#home" onClick={scrollToTop} className="glass back-to-top icon-button" aria-label={t.backToTop}><FaArrowUp /></a>}
     </div>
   );
