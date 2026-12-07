@@ -552,43 +552,47 @@ p { line-height: 1.6; }
   font-weight: 500;
 }
 
-.method-card {
+.snapshot-card {
   flex: 1;
-  padding: 24px 26px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 14px;
 }
-.method-steps {
+.snapshot-list {
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 11px;
 }
-.method-steps li {
-  display: flex;
+.snapshot-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
   align-items: baseline;
-  gap: 11px;
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.45;
 }
-.step-num {
+.snapshot-row dt {
   font-family: "JetBrains Mono", monospace;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--text);
-  flex: 0 0 auto;
+}
+.snapshot-row dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 /* ---------- Sections ---------- */
-.section { margin-top: 48px; }
+.section { margin-top: 52px; }
 .section-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .section-head h2 {
   margin-top: 4px;
@@ -596,6 +600,12 @@ p { line-height: 1.6; }
   line-height: 1.1;
   letter-spacing: -0.035em;
   font-weight: 800;
+}
+.section-sub {
+  margin-top: 6px;
+  font-size: 14.5px;
+  color: var(--muted);
+  max-width: 580px;
 }
 .filter-count {
   font-family: "JetBrains Mono", monospace;
@@ -866,21 +876,64 @@ p { line-height: 1.6; }
   color: var(--muted);
 }
 
-/* ---------- Profile & Interactive Skills ---------- */
-.info-grid {
+.projects-expand-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+.projects-toggle-btn {
+  border-radius: 999px;
+  padding: 0 22px;
+  background: var(--surface);
+}
+.projects-toggle-btn svg {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.25s var(--ease-out);
+}
+.projects-toggle-btn svg.is-rotated { transform: rotate(180deg); }
+
+/* ---------- Technical Stack (4-Track Bento Grid) ---------- */
+.stack-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.stack-track {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.stack-track-head h3 {
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+.stack-track-head p {
+  margin-top: 5px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Bottom Profile & Contact Bento ---------- */
+.bottom-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   gap: 18px;
   align-items: stretch;
 }
 
-.profile-card,
-.skills-card {
+.profile-card {
   padding: 30px;
+  display: flex;
+  flex-direction: column;
 }
 
-.profile-card h2,
-.skills-card h2 {
+.profile-card h2 {
   margin-top: 6px;
   font-size: clamp(24px, 2.5vw, 28px);
   line-height: 1.12;
@@ -888,8 +941,7 @@ p { line-height: 1.6; }
   font-weight: 800;
 }
 
-.profile-intro,
-.skills-hint {
+.profile-intro {
   margin-top: 10px;
   font-size: 14.5px;
   color: var(--muted);
@@ -944,18 +996,48 @@ p { line-height: 1.6; }
   font-size: 13px;
   color: var(--muted);
 }
+.timeline .timeline-period {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
 
-.skill-groups {
+.languages-block {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.languages-block h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.language-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.language-pills li {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-top: 22px;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
-.skill-group h3 {
-  font-size: 13.5px;
+.language-pills strong {
+  font-size: 13px;
   font-weight: 700;
-  margin-bottom: 10px;
+  color: var(--text);
 }
+.language-pills span {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .skill-chips {
   display: flex;
   flex-wrap: wrap;
@@ -973,6 +1055,12 @@ p { line-height: 1.6; }
   color: var(--muted);
   font-family: "JetBrains Mono", monospace;
   font-size: 11.5px;
+}
+.skill-chip.is-core {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--line-strong);
+  font-weight: 600;
 }
 .skill-chip.is-interactive {
   color: var(--text);
@@ -1018,11 +1106,11 @@ p { line-height: 1.6; }
   background: var(--contact-bg);
   color: var(--contact-text);
   border-radius: var(--radius-xl);
-  padding: 36px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow-md);
 }
@@ -1047,8 +1135,8 @@ p { line-height: 1.6; }
   gap: 12px;
 }
 .contact-primary-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 .contact-btn-primary,
@@ -1485,8 +1573,7 @@ p { line-height: 1.6; }
 /* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 960px) {
   .hero-bento,
-  .info-grid,
-  .contact-card {
+  .bottom-bento {
     grid-template-columns: 1fr;
   }
   .hero-main { padding: 28px; }
@@ -1519,14 +1606,18 @@ p { line-height: 1.6; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-stats { gap: 12px; }
   .stat-card { padding: 18px; }
-  .method-card { padding: 20px; }
+  .snapshot-card { padding: 20px; }
+  .snapshot-row { grid-template-columns: 1fr; gap: 2px; }
 
-  .project-grid { grid-template-columns: 1fr; }
+  .project-grid,
+  .stack-grid { grid-template-columns: 1fr; }
   .project-card.is-flagship { grid-column: auto; padding: 14px; }
   .project-card:hover { transform: none; }
+  .projects-toggle-btn { width: 100%; }
 
-  .profile-card,
-  .skills-card { padding: 22px 20px; }
+  .stack-track,
+  .profile-card { padding: 22px 20px; }
+  .language-pills { grid-template-columns: 1fr; }
 
   .contact-card { padding: 24px 20px; gap: 20px; }
   .contact-primary-row { grid-template-columns: 1fr; }

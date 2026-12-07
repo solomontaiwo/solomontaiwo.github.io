@@ -87,7 +87,7 @@ const projectCatalog = [
     image: "/images/projects/exobabel/exobabel.webp",
     link: "https://witty-field-0719a7f03.2.azurestaticapps.net/",
     hostLabel: "azurestaticapps.net",
-    tech: ["React", "Python", "JavaScript", "ML", "Azure"],
+    tech: ["React", "Python", "TensorFlow", "ML", "Azure"],
     groups: ["frontend", "backend", "hackathon"],
     category: "hackathon",
     status: "live",
@@ -104,6 +104,8 @@ const projectCatalog = [
     status: "live",
   },
 ];
+
+const INITIAL_PROJECT_LIMIT = 3;
 
 const SKILL_ALIASES = {
   "Spring Boot": ["Spring", "Spring Boot"],
@@ -123,7 +125,7 @@ const socialLinks = [
 ];
 
 const FILTER_KEYS = ["all", "frontend", "backend", "cloud", "hackathon"];
-const SECTION_IDS = ["home", "projects", "about", "skills", "contact"];
+const SECTION_IDS = ["home", "projects", "skills", "about", "contact"];
 const PHOTO = {
   thumb: "/images/solomon-profile-thumb.jpg",
   src: "/images/solomon-profile-photo.jpg",
@@ -142,12 +144,6 @@ const runViewTransition = (update) => {
   } else {
     update();
   }
-};
-
-const parseTimeline = (item) => {
-  const [title, ...rest] = item.split(" - ");
-  const sub = rest.join(" - ").replace(/\.$/, "");
-  return { title: sub ? title : title.replace(/\.$/, ""), sub };
 };
 
 const handleSpotlightMove = (event) => {
@@ -645,6 +641,7 @@ function App() {
   const [themePref, setThemePref] = useState(readThemePref);
   const [activeFilter, setActiveFilter] = useState("all");
   const [activeSkill, setActiveSkill] = useState(null);
+  const [showAllProjects, setShowAllProjects] = useState(false);
   const [archOpen, setArchOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -689,7 +686,6 @@ function App() {
     return () => media.removeEventListener("change", sync);
   }, [themePref]);
 
-  // Global ⌘K / Ctrl+K shortcut for Command Palette
   useEffect(() => {
     const onKey = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -702,7 +698,6 @@ function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Settings popover Escape close
   useEffect(() => {
     if (!settingsOpen) return undefined;
     const onKey = (event) => {
@@ -715,7 +710,6 @@ function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, [settingsOpen]);
 
-  // Scroll tracking (active nav section, sticky header hide/show, back to top)
   useEffect(() => {
     let last = window.scrollY;
     let frame = 0;
@@ -804,7 +798,9 @@ function App() {
     [scrollToId]
   );
 
-  const visibleProjects = useMemo(() => {
+  const isFiltered = Boolean(activeSkill) || activeFilter !== "all";
+
+  const matchedProjects = useMemo(() => {
     return projectCatalog.filter((project) => {
       if (activeSkill) return projectMatchesSkill(project, activeSkill);
       if (activeFilter === "all") return true;
@@ -812,10 +808,17 @@ function App() {
     });
   }, [activeFilter, activeSkill]);
 
+  const visibleProjects = useMemo(() => {
+    if (isFiltered || showAllProjects) return matchedProjects;
+    return matchedProjects.slice(0, INITIAL_PROJECT_LIMIT);
+  }, [isFiltered, showAllProjects, matchedProjects]);
+
+  const hiddenCount = !isFiltered ? Math.max(0, matchedProjects.length - INITIAL_PROJECT_LIMIT) : 0;
+
   const skillProjectCounts = useMemo(() => {
     const counts = {};
     t.skills.groups.forEach((group) => {
-      group.items.forEach((skill) => {
+      [...group.core, ...group.secondary].forEach((skill) => {
         counts[skill] = projectCatalog.filter((project) => projectMatchesSkill(project, skill)).length;
       });
     });
@@ -889,20 +892,20 @@ function App() {
         run: () => scrollToId("projects"),
       },
       {
-        id: "nav-about",
-        group: t.command.groups.navigation,
-        label: t.nav.about,
-        hint: "#about",
-        keywords: "profile education formazione profilo",
-        run: () => scrollToId("about"),
-      },
-      {
         id: "nav-skills",
         group: t.command.groups.navigation,
         label: t.nav.skills,
         hint: "#skills",
-        keywords: "stack tech competenze",
+        keywords: "stack tech competenze java spring react angular",
         run: () => scrollToId("skills"),
+      },
+      {
+        id: "nav-about",
+        group: t.command.groups.navigation,
+        label: t.nav.about,
+        hint: "#about",
+        keywords: "profile education formazione lingue",
+        run: () => scrollToId("about"),
       },
       {
         id: "nav-contact",
@@ -931,12 +934,43 @@ function App() {
     []
   );
 
-  const countLabel =
-    visibleProjects.length === 1
+  const countLabel = !isFiltered && !showAllProjects && matchedProjects.length > visibleProjects.length
+    ? t.projects.countPartial
+        .replace("{shown}", String(visibleProjects.length))
+        .replace("{total}", String(matchedProjects.length))
+    : visibleProjects.length === 1
       ? t.projects.countSingle
       : t.projects.countPlural.replace("{count}", String(visibleProjects.length));
 
   const mailto = `mailto:${t.contact.emailValue}`;
+
+  const renderSkillPill = (item, isCore) => {
+    const matches = skillProjectCounts[item] || 0;
+    const isActive = activeSkill && activeSkill.toLowerCase() === item.toLowerCase();
+    const variantClass = isCore ? " is-core" : "";
+    if (matches > 0) {
+      return (
+        <li key={item}>
+          <button
+            type="button"
+            className={`skill-chip is-interactive${variantClass}${isActive ? " is-active" : ""}`}
+            aria-pressed={Boolean(isActive)}
+            onClick={() => handleSkillSelect(item, true)}
+          >
+            <span>{item}</span>
+            <span className="skill-count" aria-hidden="true">
+              {matches}
+            </span>
+          </button>
+        </li>
+      );
+    }
+    return (
+      <li key={item}>
+        <span className={`skill-chip${variantClass}`}>{item}</span>
+      </li>
+    );
+  };
 
   return (
     <div className="portfolio">
@@ -985,11 +1019,11 @@ function App() {
             <a href="#projects" onClick={keepBar} aria-current={activeSection === "projects" ? "location" : undefined}>
               {t.nav.projects}
             </a>
-            <a href="#about" onClick={keepBar} aria-current={activeSection === "about" ? "location" : undefined}>
-              {t.nav.about}
-            </a>
             <a href="#skills" onClick={keepBar} aria-current={activeSection === "skills" ? "location" : undefined}>
               {t.nav.skills}
+            </a>
+            <a href="#about" onClick={keepBar} aria-current={activeSection === "about" ? "location" : undefined}>
+              {t.nav.about}
             </a>
           </nav>
 
@@ -1119,16 +1153,16 @@ function App() {
               </div>
             </div>
 
-            <div className="bento-card method-card" data-reveal style={{ "--reveal-delay": "150ms" }} onPointerMove={handleSpotlightMove}>
-              <span className="eyebrow">{t.hero.methodEyebrow}</span>
-              <ol className="method-steps">
-                {t.hero.methodSteps.map((step, idx) => (
-                  <li key={step}>
-                    <span className="step-num">0{idx + 1}</span>
-                    <span>{step}</span>
-                  </li>
+            <div className="bento-card snapshot-card" data-reveal style={{ "--reveal-delay": "150ms" }} onPointerMove={handleSpotlightMove}>
+              <span className="eyebrow">{t.hero.focusEyebrow}</span>
+              <dl className="snapshot-list">
+                {t.hero.focusItems.map((item) => (
+                  <div key={item.label} className="snapshot-row">
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
                 ))}
-              </ol>
+              </dl>
             </div>
           </div>
         </section>
@@ -1185,26 +1219,80 @@ function App() {
               </button>
             </div>
           ) : (
-            <div id="project-grid" className="project-grid">
-              {visibleProjects.map((project, idx) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  t={t}
-                  isFlagship={Boolean(project.featured && idx === 0 && !activeSkill && activeFilter === "all")}
-                  archOpen={archOpen}
-                  onToggleArch={() => setArchOpen((open) => !open)}
-                  onOpenDetails={openProjectDialog}
-                  onTechClick={(tech) => handleSkillSelect(tech, false)}
-                  activeSkill={activeSkill}
-                />
-              ))}
-            </div>
+            <>
+              <div id="project-grid" className="project-grid">
+                {visibleProjects.map((project, idx) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    t={t}
+                    isFlagship={Boolean(project.featured && idx === 0 && !activeSkill && activeFilter === "all")}
+                    archOpen={archOpen}
+                    onToggleArch={() => setArchOpen((open) => !open)}
+                    onOpenDetails={openProjectDialog}
+                    onTechClick={(tech) => handleSkillSelect(tech, false)}
+                    activeSkill={activeSkill}
+                  />
+                ))}
+              </div>
+
+              {hiddenCount > 0 && (
+                <div className="projects-expand-row">
+                  <button
+                    type="button"
+                    className="btn-soft projects-toggle-btn"
+                    aria-expanded={showAllProjects}
+                    aria-controls="project-grid"
+                    onClick={() => runViewTransition(() => setShowAllProjects((open) => !open))}
+                  >
+                    <span>
+                      {showAllProjects
+                        ? t.projects.showLess
+                        : t.projects.showMore.replace("{count}", String(hiddenCount))}
+                    </span>
+                    <FaChevronDown className={showAllProjects ? "is-rotated" : ""} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
 
-        {/* ---------- Profile & Interactive Skills ---------- */}
-        <section id="about" className="section info-grid">
+        {/* ---------- Technical Stack (4-Track Bento Grid) ---------- */}
+        <section id="skills" className="section">
+          <div className="section-head" data-reveal>
+            <div>
+              <p className="eyebrow">{t.skills.eyebrow}</p>
+              <h2>{t.skills.title}</h2>
+              <p className="section-sub">{t.skills.subtitle}</p>
+            </div>
+          </div>
+
+          <div className="stack-grid">
+            {t.skills.groups.map((group, idx) => (
+              <article
+                key={group.id}
+                className="bento-card stack-track"
+                data-reveal
+                style={{ "--reveal-delay": `${idx * 55}ms` }}
+                onPointerMove={handleSpotlightMove}
+              >
+                <div className="stack-track-head">
+                  <h3>{group.title}</h3>
+                  <p>{group.summary}</p>
+                </div>
+
+                <ul className="skill-chips" aria-label={group.title}>
+                  {group.core.map((item) => renderSkillPill(item, true))}
+                  {group.secondary.map((item) => renderSkillPill(item, false))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- Profile & Contact Row ---------- */}
+        <section id="about" className="section bottom-bento">
           <div className="bento-card profile-card" data-reveal onPointerMove={handleSpotlightMove}>
             <p className="eyebrow">{t.about.eyebrow}</p>
             <h2>{t.about.title}</h2>
@@ -1213,65 +1301,29 @@ function App() {
             <div className="education-block">
               <h3>{t.about.educationTitle}</h3>
               <ol className="timeline">
-                {t.about.timeline.map((item) => {
-                  const entry = parseTimeline(item);
-                  return (
-                    <li key={item}>
-                      <strong>{entry.title}</strong>
-                      {entry.sub && <span>{entry.sub}</span>}
-                    </li>
-                  );
-                })}
+                {t.about.education.map((entry) => (
+                  <li key={entry.degree}>
+                    <strong>{entry.degree}</strong>
+                    <span>{entry.detail}</span>
+                  </li>
+                ))}
               </ol>
+            </div>
+
+            <div className="languages-block">
+              <h3>{t.about.languagesTitle}</h3>
+              <ul className="language-pills">
+                {t.about.languages.map((lang) => (
+                  <li key={lang.name}>
+                    <strong>{lang.name}</strong>
+                    <span>{lang.level}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          <section id="skills" className="bento-card skills-card" data-reveal style={{ "--reveal-delay": "80ms" }} onPointerMove={handleSpotlightMove}>
-            <p className="eyebrow">{t.skills.eyebrow}</p>
-            <h2>{t.skills.title}</h2>
-            <p className="skills-hint">{t.skills.hint}</p>
-
-            <div className="skill-groups">
-              {t.skills.groups.map((group) => (
-                <div key={group.id} className="skill-group">
-                  <h3>{group.title}</h3>
-                  <ul className="skill-chips">
-                    {group.items.map((item) => {
-                      const matches = skillProjectCounts[item] || 0;
-                      const isActive = activeSkill && activeSkill.toLowerCase() === item.toLowerCase();
-                      if (matches > 0) {
-                        return (
-                          <li key={item}>
-                            <button
-                              type="button"
-                              className={`skill-chip is-interactive${isActive ? " is-active" : ""}`}
-                              aria-pressed={Boolean(isActive)}
-                              onClick={() => handleSkillSelect(item, true)}
-                            >
-                              <span>{item}</span>
-                              <span className="skill-count" aria-hidden="true">
-                                {matches}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      }
-                      return (
-                        <li key={item}>
-                          <span className="skill-chip">{item}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        </section>
-
-        {/* ---------- Contact Banner ---------- */}
-        <section id="contact" className="section" data-reveal>
-          <div className="contact-card">
+          <section id="contact" className="contact-card is-compact" data-reveal style={{ "--reveal-delay": "70ms" }}>
             <div className="contact-copy">
               <p className="eyebrow contact-eyebrow">{t.contact.eyebrow}</p>
               <h2>{t.contact.title}</h2>
@@ -1309,7 +1361,7 @@ function App() {
                 ))}
               </ul>
             </div>
-          </div>
+          </section>
         </section>
       </main>
 

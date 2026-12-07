@@ -25,11 +25,18 @@ const fs = require('node:fs');
       assert.equal(await page.locator('a[href$=".pdf"]').count(), 0, 'No CV download link');
       assert.equal(await page.locator('.site-header').textContent().then((t) => t.includes('Torino')), false, 'No personal location in header');
       assert.equal(await page.locator('.hero-bento').textContent().then((t) => t.includes('Torino')), false, 'No personal location in hero');
+      assert.equal(await page.locator('#experience').count(), 0, 'No CV-style work history section');
+      assert.equal(await page.locator('.stack-track').count(), 4, 'Four technical stack tracks');
+      assert.equal(await page.locator('.language-pills li').count(), 3, 'Three spoken languages');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `No horizontal overflow at ${width}px`);
 
-      // Projects: all 7 visible initially, Go-No-Go flagship first
-      assert.equal(await page.locator('.project-card').count(), 7);
+      // Projects: compact 3 visible initially (Go-No-Go flagship + 2), expandable to all 7
+      assert.equal(await page.locator('.project-card').count(), 3);
       assert.equal(await page.locator('.project-card.is-flagship h3').textContent(), 'Go-No-Go');
+      await page.locator('.projects-toggle-btn').click();
+      assert.equal(await page.locator('.project-card').count(), 7);
+      await page.locator('.projects-toggle-btn').click();
+      assert.equal(await page.locator('.project-card').count(), 3);
 
       // Inline architecture drawer on Go-No-Go
       const archBtn = page.locator('.project-card.is-flagship .arch-toggle-btn');
@@ -39,11 +46,11 @@ const fs = require('node:fs');
       await archBtn.click();
       assert.equal(await archBtn.getAttribute('aria-expanded'), 'false');
 
-      // Category filtering
+      // Category filtering shows all matching projects immediately
       await page.getByRole('button', { name: 'NASA Hackathon' }).click();
       assert.equal(await page.locator('.project-card').count(), 2);
-      await page.getByRole('button', { name: 'Tutti' }).click();
-      assert.equal(await page.locator('.project-card').count(), 7);
+      await page.getByRole('button', { name: 'In evidenza' }).click();
+      assert.equal(await page.locator('.project-card').count(), 3);
 
       // Skill-to-project cross filtering
       const awsSkill = page.locator('#skills button.skill-chip', { hasText: 'AWS' }).first();
@@ -51,7 +58,7 @@ const fs = require('node:fs');
       await awsSkill.click();
       assert.equal(await page.locator('.project-card').count(), 1);
       await page.locator('.active-skill-pill').click();
-      assert.equal(await page.locator('.project-card').count(), 7);
+      assert.equal(await page.locator('.project-card').count(), 3);
 
       // Copy email feedback
       const copyBtn = page.locator('.hero-actions .copy-btn');

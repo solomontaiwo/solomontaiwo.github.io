@@ -5,15 +5,11 @@ export const translations = {
       menu: "Apri o chiudi menu",
       navigation: "Navigazione principale",
       languageLabel: "Switch to English",
-      about: "Profilo",
-      skills: "Competenze",
       projects: "Progetti",
+      skills: "Competenze",
+      about: "Profilo",
       contact: "Contatti",
-      goToContact: "Vai ai contatti",
       cta: "Parliamone",
-      langSwitch: "EN",
-      themeToggle: "Cambia tema",
-      home: "Home",
       more: "Impostazioni",
       language: "Lingua",
       theme: "Tema",
@@ -23,12 +19,12 @@ export const translations = {
       quickActions: "Azioni rapide",
     },
     hero: {
-      badge: "Remote-first · Disponibile per nuovi progetti",
-      headline: ["Backend solido.", "Interfacce curate."],
+      badge: "Remote-first · Disponibile per collaborazioni",
+      headline: ["Architetture solide.", "Prodotti curati."],
       name: "Solomon Taiwo",
       role: "Software Engineer · Full Stack",
       description:
-        "Progetto e sviluppo applicazioni complete: servizi in Java e Spring Boot, interfacce veloci in React e TypeScript, dalla prima analisi fino al deploy in produzione.",
+        "Progetto e sviluppo applicazioni complete: microservizi e API in Java e Spring Boot, interfacce moderne in React, Angular e TypeScript, fino al rilascio su cloud.",
       primaryCta: "Esplora i progetti",
       copyEmail: "Copia email",
       emailCopied: "Email copiata",
@@ -39,72 +35,48 @@ export const translations = {
         liveProducts: "Prodotti live",
         nasaApps: "NASA Space Apps",
       },
-      methodEyebrow: "Come lavoro",
-      methodSteps: [
-        "Analisi obiettivi, requisiti e vincoli",
-        "Build incrementale full-stack",
-        "Quality check, tuning e CI/CD",
-      ],
-    },
-    about: {
-      eyebrow: "Profilo",
-      title: "Dal problema al prodotto.",
-      intro:
-        "Unisco rigore ingegneristico e pragmatismo per trasformare requisiti complessi in prodotti digitali veloci, affidabili e facili da evolvere nel tempo.",
-      educationTitle: "Percorso & formazione",
-      timeline: [
-        "Esperienza su web app, progetti data-driven e implementazioni orientate a utenti reali.",
-        "Magistrale in Computer Engineering (AI e Data Analysis) - Politecnico di Torino.",
-        "Laurea in Informatica - Università degli Studi di Ferrara.",
-      ],
-    },
-    skills: {
-      eyebrow: "Competenze",
-      title: "Stack tecnico",
-      hint: "Clicca una tecnologia evidenziata per filtrare i progetti in cui la uso.",
-      activeFilterPrefix: "Filtro attivo",
-      clearFilter: "Rimuovi filtro",
-      groups: [
+      focusEyebrow: "Cosa costruisco",
+      focusItems: [
         {
-          id: "engineering",
-          title: "Software Engineering",
-          items: ["Java", "Spring Boot", "TypeScript", "JavaScript", "React", "Angular", "Next.js", "Node.js", "REST API", "Microservices", "Rust"],
+          label: "Backend",
+          value: "Microservizi Java & Spring Boot, REST API, messaggistica JMS",
         },
         {
-          id: "data",
-          title: "Data & AI",
-          items: ["Python", "SQL", "PostgreSQL", "SQL Server", "MongoDB", "Machine Learning", "TensorFlow", "Data Analysis"],
+          label: "Frontend",
+          value: "Web app React, Next.js, Angular e app multipiattaforma Tauri",
         },
         {
-          id: "delivery",
-          title: "Cloud & Delivery",
-          items: ["Git/GitHub", "CI/CD", "Azure", "Azure DevOps", "AWS", "Cloudflare", "Docker", "Agile/Scrum"],
+          label: "Data & Cloud",
+          value: "PostgreSQL, SQL Server, MongoDB, Python/ML, Azure, AWS, Cloudflare",
         },
       ],
     },
     projects: {
-      eyebrow: "Showcase",
+      eyebrow: "Progetti",
       title: "Progetti selezionati",
       featured: "In evidenza · NASA Space Apps 2026",
       viewProject: "Apri progetto",
       openShort: "Apri",
-      detailsCta: "Dettagli & architettura",
+      detailsCta: "Architettura & dettagli",
       showArch: "Vedi architettura & scelte",
       hideArch: "Nascondi architettura",
+      showMore: "Mostra altri progetti ({count})",
+      showLess: "Mostra meno",
       archLabels: {
         challenge: "Sfida",
         architecture: "Architettura",
-        outcome: "Impatto",
+        outcome: "Risultato",
       },
       close: "Chiudi",
       previous: "Progetto precedente",
       next: "Progetto successivo",
-      countSingle: "1 progetto visibile",
-      countPlural: "{count} progetti visibili",
+      countSingle: "1 progetto",
+      countPlural: "{count} progetti",
+      countPartial: "{shown} di {total} progetti",
       emptyState: "Nessun progetto corrisponde al filtro selezionato.",
       resetFilters: "Mostra tutti i progetti",
       filters: {
-        all: "Tutti",
+        all: "In evidenza",
         frontend: "React / Next.js",
         backend: "Java / Node / DB",
         cloud: "Cloud & Edge",
@@ -118,115 +90,160 @@ export const translations = {
       categories: {
         hackathon: "Hackathon",
         webApp: "Web App",
-        university: "Universitario",
-        repository: "Repository",
       },
       items: {
         goNoGo: {
           title: "Go-No-Go",
           subtitle: "3D & Co-op · NASA Space Apps 2026",
           description:
-            "Gioco web educativo di progettazione di missioni spaziali: dalla scelta degli obiettivi al CubeSat, dall’orbita al lancio. Realizzato in team per la NASA Space Apps Challenge 2026.",
-          impact:
-            "Campus 3D con Three.js, missioni cooperative fino a quattro persone, analisi orbitali con NASA GMAT e account su PostgreSQL con CI/CD su Azure.",
+            "Simulatore educativo di missioni spaziali realizzato per la NASA Space Apps Challenge 2026: dalla definizione degli obiettivi al CubeSat, dall'orbita al lancio.",
           challenge:
-            "Rendere intuitiva la progettazione di una missione CubeSat direttamente nel browser senza sacrificare il rigore della meccanica orbitale.",
+            "Rendere accessibile la progettazione orbitale in browser mantenendo rigore tecnico e gioco cooperativo in tempo reale.",
           architecture:
-            "Scena 3D interattiva in Three.js, backend Node.js con persistenza PostgreSQL, validazione orbitale con NASA GMAT e pipeline CI/CD su Azure.",
+            "Campus 3D in Three.js, backend Node.js con account su PostgreSQL, analisi orbitali via NASA GMAT e deploy CI/CD su Azure.",
           outcome:
-            "Esperienza cooperativa fino a 4 partecipanti con salvataggio account e simulazione end-to-end dal payload al lancio.",
+            "Missioni cooperative fino a 4 partecipanti con simulazione completa dal payload alla finestra di lancio.",
         },
         ducat: {
           title: "Ducat",
           subtitle: "Web · Desktop · iOS",
           description:
-            "App di finanze personali per web, desktop e iPhone: movimenti in tre secondi, budget chiari e statistiche immediate.",
-          impact:
-            "Prodotto end-to-end con cache offline, sincronizzazione multi-dispositivo e build pronta per l’App Store.",
+            "App di finanza personale progettata per registrare una spesa in tre secondi, con budget chiari, statistiche e funzionamento offline-first.",
           challenge:
-            "Ridurre al minimo l’attrito nella registrazione quotidiana delle spese mantenendo dati sempre disponibili anche offline.",
+            "Azzerare l'attrito nel tracciamento quotidiano delle spese mantenendo l'app immediata anche senza rete.",
           architecture:
-            "Interfaccia React impacchettata con Tauri per desktop e iOS, sincronizzazione e autenticazione su Supabase con cache locale offline-first.",
+            "Unica base React distribuita su web, desktop e iPhone tramite Tauri, con sync e auth su Supabase e cache locale.",
           outcome:
-            "Inserimento di un movimento in meno di 3 secondi e base unica condivisa tra web, desktop e mobile.",
+            "Inserimento spese sotto i 3 secondi e build multipiattaforma pronta per l'App Store.",
         },
         seenary: {
           title: "Seenary",
-          subtitle: "Full Stack · AWS",
+          subtitle: "Full Stack · Java & AWS",
           description:
-            "Tracker responsive per film, serie TV e anime, con progressi, valutazioni, recensioni e interfaccia multilingua.",
-          impact:
-            "Applicazione full-stack pronta per la produzione con Next.js, Java/Spring Boot e servizi serverless AWS con CI/CD.",
+            "Tracker multilingua per film, serie TV e anime con gestione progressi, valutazioni e recensioni su stack full-stack pronto per la produzione.",
           challenge:
-            "Offrire un catalogo veloce e personalizzabile con sincronizzazione dei progressi e supporto multilingua.",
+            "Unire ricerca rapida, sincronizzazione dei progressi e supporto multilingua su un'architettura scalabile.",
           architecture:
-            "Frontend Next.js su AWS Amplify, servizi backend Java/Spring Boot e componenti serverless AWS con rilascio automatizzato.",
+            "Frontend Next.js su AWS Amplify integrato con servizi backend Java/Spring Boot, componenti serverless AWS e CI/CD.",
           outcome:
-            "Esperienza fluida tra ricerca, tracking episodi e recensioni in un prodotto full-stack completo.",
+            "Esperienza fluida tra catalogo, tracking episodi e recensioni in un'unica piattaforma coerente.",
         },
         eventfinder: {
           title: "EventFinder",
           subtitle: "Next.js · Azure",
           description:
-            "Applicazione Next.js live su Azure per scoprire eventi reali aggregati da Wikidata, fonti civiche e provider come Ticketmaster.",
-          impact:
-            "Ricerca responsive con filtri per città e data, deduplicazione cross-source, API route e pipeline CI/CD.",
+            "Motore di ricerca eventi che aggrega in tempo reale Wikidata, fonti civiche e provider come Ticketmaster eliminando i duplicati.",
           challenge:
-            "Unificare fonti eterogenee di eventi eliminando duplicati e dati incompleti in tempo reale.",
+            "Normalizzare feed eterogenei e rimuovere duplicati o località non valide senza rallentare la ricerca.",
           architecture:
-            "Next.js + TypeScript con API route di normalizzazione e deduplicazione cross-source, deploy continuo su Azure App Service.",
+            "Next.js + TypeScript con API route di deduplicazione cross-source e rilascio continuo su Azure App Service.",
           outcome:
-            "Ricerca affidabile con risultati puliti filtrabili per data e località valida.",
+            "Risultati puliti filtrabili per città verificata e intervallo di date su un'interfaccia reattiva.",
         },
         isHormuzOpen: {
           title: "Is Hormuz Open",
-          subtitle: "Edge · Cloudflare",
+          subtitle: "Edge · Cloudflare Workers",
           description:
-            "Web app minimale che indica se lo Stretto di Hormuz risulta aperto, citando sempre una fonte verificabile.",
-          impact:
-            "Rilascio end-to-end su Cloudflare Workers con dominio custom, CI/CD e risposta immediata.",
+            "Utility edge minimale che risponde in un colpo d'occhio se lo Stretto di Hormuz risulta aperto, citando sempre una fonte verificabile.",
           challenge:
-            "Fornire una risposta istantanea e trasparente a una domanda binaria supportata da fonti verificabili.",
+            "Offrire una risposta binaria istantanea, trasparente e verificabile a costi operativi quasi nulli.",
           architecture:
-            "Servizio edge in TypeScript con Hono eseguito su Cloudflare Workers, latenza minima e deploy automatico.",
+            "Servizio edge TypeScript con Hono eseguito su Cloudflare Workers, dominio custom e deploy automatizzato.",
           outcome:
-            "UI essenziale ad altissima leggibilità, costi quasi zero e disponibilità globale sull’edge.",
+            "Latenza minima a livello globale e interfaccia ridotta all'essenziale.",
         },
         exobabel: {
           title: "Exobabel",
-          subtitle: "ML · NASA Space Apps 2025",
+          subtitle: "AI & ML · NASA Space Apps 2025",
           description:
-            "Progetto NASA Space Apps Challenge 2025 dedicato all’analisi e classificazione di esopianeti con approccio machine learning.",
-          impact:
-            "Integrazione tra UI moderna e logiche data-driven su un dominio scientifico ad alta complessità.",
+            "Piattaforma sviluppata per la NASA Space Apps Challenge 2025 per l'identificazione automatica di esopianeti con modelli di machine learning.",
           challenge:
-            "Tradurre dataset astronomici e output di modelli ML in un’interfaccia esplorabile e comprensibile.",
+            "Trasformare dataset astronomici open-source e predizioni TensorFlow in uno strumento esplorabile in pochi clic.",
           architecture:
-            "Frontend React collegato a pipeline Python di analisi e classificazione machine learning, distribuito su Azure Static Web Apps.",
+            "Interfaccia React connessa a pipeline Python e TensorFlow per analisi e classificazione, distribuita su Azure.",
           outcome:
-            "Prototipo funzionante consegnato nei tempi dell’hackathon con visualizzazione chiara dei candidati esopianeti.",
+            "Prototipo end-to-end consegnato nei tempi dell'hackathon con visualizzazione chiara dei candidati esopianeti.",
         },
         securityQuiz: {
-          title: "Quiz Sicurezza dei sistemi informativi",
+          title: "Quiz Sicurezza dei Sistemi Informativi",
           subtitle: "PWA · Offline-first",
           description:
-            "Simulazione PWA per preparare l’esame di sicurezza dei sistemi informativi con domande a risposta multipla tratte dalle prove passate.",
-          impact:
-            "Esperienza di studio offline-first con 73 affermazioni, cinque lingue, spiegazioni degli errori e deploy automatico su Cloudflare Pages.",
+            "Simulatore d'esame installabile come Progressive Web App con 73 quesiti commentati in 5 lingue basati su prove reali.",
           challenge:
-            "Creare uno strumento di studio rapido, installabile da telefono e utilizzabile anche senza connessione.",
+            "Creare uno strumento di ripasso velocissimo su smartphone, utilizzabile anche completamente offline.",
           architecture:
-            "Progressive Web App in HTML, CSS e JavaScript puro senza dipendenze superflue, con cache offline e deploy su Cloudflare Pages.",
+            "PWA in HTML, CSS e JavaScript puro senza dipendenze esterne, cache offline e deploy su Cloudflare Pages.",
           outcome:
-            "73 quesiti commentati in 5 lingue, caricamento istantaneo e feedback immediato sugli errori.",
+            "Caricamento istantaneo, spiegazione puntuale degli errori e supporto completo a 5 lingue.",
         },
       },
     },
+    skills: {
+      eyebrow: "Competenze",
+      title: "Stack tecnologico",
+      subtitle: "Le tecnologie su cui lavoro ogni giorno, organizzate per area. Quelle con numero filtrano direttamente i progetti sopra.",
+      coreLabel: "Core",
+      activeFilterPrefix: "Filtro stack",
+      clearFilter: "Rimuovi filtro",
+      groups: [
+        {
+          id: "backend",
+          title: "Backend & Architetture",
+          summary: "Microservizi, API REST, integrazioni asincrone e persistenza affidabile.",
+          core: ["Java", "Spring Boot", "Node.js", "REST API"],
+          secondary: ["JPA/Hibernate", "Feign", "JMS / Service Bus", "Microservices", "Python", "Ruby on Rails", "Rust"],
+        },
+        {
+          id: "frontend",
+          title: "Frontend & Product",
+          summary: "Interfacce web reattive, applicazioni desktop/mobile e grafica interattiva.",
+          core: ["TypeScript", "React", "Next.js", "Angular"],
+          secondary: ["JavaScript", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
+        },
+        {
+          id: "dataAi",
+          title: "Database, Data & AI",
+          summary: "Modellazione relazionale e NoSQL, data analytics e modelli di machine learning.",
+          core: ["PostgreSQL", "SQL Server", "MongoDB", "Python"],
+          secondary: ["TensorFlow", "Machine Learning", "Data Analysis", "Supabase"],
+        },
+        {
+          id: "cloud",
+          title: "Cloud, Edge & Delivery",
+          summary: "Deploy continui, containerizzazione, edge computing e lavoro in team Agile.",
+          core: ["Azure", "AWS", "Cloudflare", "CI/CD"],
+          secondary: ["Azure DevOps", "Docker", "Git", "Agile/Scrum"],
+        },
+      ],
+    },
+    about: {
+      eyebrow: "Profilo",
+      title: "Dal problema al prodotto.",
+      intro:
+        "Unisco solide basi in Ingegneria Informatica e AI a un approccio pragmatico: codice pulito, scelte architetturali chiare e attenzione reale all'esperienza d'uso.",
+      educationTitle: "Formazione",
+      education: [
+        {
+          degree: "Laurea Magistrale in Ingegneria Informatica",
+          detail: "Artificial Intelligence & Data Analytics · Politecnico di Torino",
+        },
+        {
+          degree: "Laurea in Informatica",
+          detail: "Università degli Studi di Ferrara",
+        },
+      ],
+      languagesTitle: "Lingue",
+      languages: [
+        { name: "Italiano", level: "Madrelingua" },
+        { name: "Inglese", level: "C1 / C2" },
+        { name: "Francese", level: "B1 / B2" },
+      ],
+    },
     contact: {
       eyebrow: "Contatti",
-      title: "Parliamo del tuo prossimo progetto",
+      title: "Costruiamo qualcosa di solido",
       subtitle:
-        "Disponibile da remoto per collaborazioni professionali, opportunità tech e sfide ingegneristiche con obiettivi chiari.",
+        "Disponibile da remoto per collaborazioni tecniche, consulenza backend/full-stack e nuove sfide ingegneristiche.",
       emailValue: "taiwo.o.solomon@gmail.com",
       primaryCta: "Scrivimi via email",
       copyCta: "Copia indirizzo",
@@ -234,7 +251,7 @@ export const translations = {
     },
     command: {
       title: "Azioni rapide",
-      placeholder: "Cerca un progetto, una sezione o un'azione...",
+      placeholder: "Cerca un progetto, una tecnologia o un'azione...",
       empty: "Nessuna azione trovata.",
       close: "Chiudi azioni rapide",
       groups: {
@@ -263,15 +280,11 @@ export const translations = {
       menu: "Open or close menu",
       navigation: "Main navigation",
       languageLabel: "Passa a italiano",
-      about: "Profile",
-      skills: "Skills",
       projects: "Projects",
+      skills: "Skills",
+      about: "Profile",
       contact: "Contact",
-      goToContact: "Go to contact",
       cta: "Let's talk",
-      langSwitch: "IT",
-      themeToggle: "Toggle theme",
-      home: "Home",
       more: "Settings",
       language: "Language",
       theme: "Theme",
@@ -281,12 +294,12 @@ export const translations = {
       quickActions: "Quick actions",
     },
     hero: {
-      badge: "Remote-first · Available for new projects",
-      headline: ["Solid backends.", "Polished interfaces."],
+      badge: "Remote-first · Available for collaborations",
+      headline: ["Solid architectures.", "Polished products."],
       name: "Solomon Taiwo",
       role: "Software Engineer · Full Stack",
       description:
-        "I design and build complete applications: services in Java and Spring Boot, fast interfaces in React and TypeScript, from initial analysis to production release.",
+        "I design and build complete applications: microservices and APIs in Java and Spring Boot, modern interfaces in React, Angular, and TypeScript, through to cloud delivery.",
       primaryCta: "Explore projects",
       copyEmail: "Copy email",
       emailCopied: "Email copied",
@@ -297,72 +310,48 @@ export const translations = {
         liveProducts: "Live products",
         nasaApps: "NASA Space Apps",
       },
-      methodEyebrow: "How I work",
-      methodSteps: [
-        "Analyze goals, requirements, and constraints",
-        "Incremental full-stack delivery",
-        "Quality checks, tuning, and CI/CD",
-      ],
-    },
-    about: {
-      eyebrow: "Profile",
-      title: "From problem to product.",
-      intro:
-        "I combine engineering rigor and pragmatism to turn complex requirements into fast, reliable digital products that stay maintainable over time.",
-      educationTitle: "Background & education",
-      timeline: [
-        "Hands-on experience in web apps, data-driven projects, and real-user focused implementations.",
-        "Master's in Computer Engineering (AI and Data Analysis) - Polytechnic University of Turin.",
-        "Bachelor's degree in Computer Science - University of Ferrara.",
-      ],
-    },
-    skills: {
-      eyebrow: "Skills",
-      title: "Technical stack",
-      hint: "Click any highlighted technology to filter the projects where I use it.",
-      activeFilterPrefix: "Active filter",
-      clearFilter: "Clear filter",
-      groups: [
+      focusEyebrow: "What I build",
+      focusItems: [
         {
-          id: "engineering",
-          title: "Software Engineering",
-          items: ["Java", "Spring Boot", "TypeScript", "JavaScript", "React", "Angular", "Next.js", "Node.js", "REST API", "Microservices", "Rust"],
+          label: "Backend",
+          value: "Java & Spring Boot microservices, REST APIs, JMS messaging",
         },
         {
-          id: "data",
-          title: "Data & AI",
-          items: ["Python", "SQL", "PostgreSQL", "SQL Server", "MongoDB", "Machine Learning", "TensorFlow", "Data Analysis"],
+          label: "Frontend",
+          value: "React, Next.js, Angular web apps & Tauri cross-platform apps",
         },
         {
-          id: "delivery",
-          title: "Cloud & Delivery",
-          items: ["Git/GitHub", "CI/CD", "Azure", "Azure DevOps", "AWS", "Cloudflare", "Docker", "Agile/Scrum"],
+          label: "Data & Cloud",
+          value: "PostgreSQL, SQL Server, MongoDB, Python/ML, Azure, AWS, Cloudflare",
         },
       ],
     },
     projects: {
-      eyebrow: "Showcase",
+      eyebrow: "Projects",
       title: "Selected projects",
       featured: "Featured · NASA Space Apps 2026",
       viewProject: "Open project",
       openShort: "Open",
-      detailsCta: "Details & architecture",
+      detailsCta: "Architecture & details",
       showArch: "View architecture & choices",
       hideArch: "Hide architecture",
+      showMore: "Show more projects ({count})",
+      showLess: "Show less",
       archLabels: {
         challenge: "Challenge",
         architecture: "Architecture",
-        outcome: "Impact",
+        outcome: "Outcome",
       },
       close: "Close",
       previous: "Previous project",
       next: "Next project",
-      countSingle: "1 project shown",
-      countPlural: "{count} projects shown",
-      emptyState: "No projects match the current filter.",
+      countSingle: "1 project",
+      countPlural: "{count} projects",
+      countPartial: "{shown} of {total} projects",
+      emptyState: "No projects match the selected filter.",
       resetFilters: "Show all projects",
       filters: {
-        all: "All",
+        all: "Featured",
         frontend: "React / Next.js",
         backend: "Java / Node / DB",
         cloud: "Cloud & Edge",
@@ -376,115 +365,160 @@ export const translations = {
       categories: {
         hackathon: "Hackathon",
         webApp: "Web App",
-        university: "University",
-        repository: "Repository",
       },
       items: {
         goNoGo: {
           title: "Go-No-Go",
           subtitle: "3D & Co-op · NASA Space Apps 2026",
           description:
-            "Educational web game about space mission design: from stakeholder goals to the CubeSat, from orbit to launch. Built as a team for the NASA Space Apps Challenge 2026.",
-          impact:
-            "3D campus built with Three.js, joint missions for up to four players, orbital analysis with NASA GMAT, and PostgreSQL accounts with CI/CD on Azure.",
+            "Educational space mission design simulator built for NASA Space Apps Challenge 2026: from mission goals and CubeSat assembly to orbit and launch.",
           challenge:
-            "Make CubeSat mission planning intuitive inside the browser without sacrificing orbital mechanics accuracy.",
+            "Make orbital mission planning intuitive in the browser while preserving physics accuracy and real-time cooperative gameplay.",
           architecture:
-            "Interactive Three.js 3D campus, Node.js backend with PostgreSQL persistence, orbital analysis with NASA GMAT, and Azure CI/CD pipeline.",
+            "Interactive Three.js 3D campus, Node.js backend with PostgreSQL accounts, NASA GMAT orbital analysis, and Azure CI/CD.",
           outcome:
-            "Cooperative missions for up to 4 players with persistent accounts and end-to-end simulation from payload to launch.",
+            "Cooperative missions for up to 4 players simulating every phase from payload selection to launch window.",
         },
         ducat: {
           title: "Ducat",
           subtitle: "Web · Desktop · iOS",
           description:
-            "Personal finance app for web, desktop, and iPhone: log an expense in three seconds with clear budgets and insights.",
-          impact:
-            "End-to-end product with offline caching, cross-device sync, and an App Store-ready build.",
+            "Personal finance app built to log an expense in three seconds, with clear budgets, insights, and offline-first speed.",
           challenge:
-            "Remove friction from daily expense tracking while keeping everything fast and usable offline.",
+            "Eliminate friction from daily expense tracking while keeping everything fast and usable without connectivity.",
           architecture:
-            "React interface packaged with Tauri for desktop and iOS, backed by Supabase auth/sync and offline-first local caching.",
+            "Single React codebase shipped across web, desktop, and iPhone via Tauri, paired with Supabase auth/sync and local caching.",
           outcome:
-            "Sub-3-second expense entry and a single shared codebase spanning web, desktop, and iPhone.",
+            "Sub-3-second expense entry and an App Store-ready cross-platform build.",
         },
         seenary: {
           title: "Seenary",
-          subtitle: "Full Stack · AWS",
+          subtitle: "Full Stack · Java & AWS",
           description:
-            "Responsive tracker for films, TV series, and anime, with progress tracking, ratings, reviews, and a multilingual UX.",
-          impact:
-            "Production-ready full-stack application built with Next.js, Java/Spring Boot, and AWS serverless services with CI/CD.",
+            "Multilingual tracker for films, TV series, and anime with episode progress, ratings, and reviews on a production-ready full-stack setup.",
           challenge:
-            "Deliver a fast, customizable media tracker with reliable progress sync and multilingual support.",
+            "Deliver fast discovery, reliable progress sync, and multilingual UX on a scalable architecture.",
           architecture:
-            "Next.js frontend on AWS Amplify paired with Java/Spring Boot services and AWS serverless infrastructure with CI/CD.",
+            "Next.js frontend on AWS Amplify integrated with Java/Spring Boot backend services, AWS serverless components, and CI/CD.",
           outcome:
-            "Cohesive full-stack product combining discovery, episode progress, ratings, and reviews.",
+            "Cohesive end-to-end product unifying catalog discovery, tracking, and reviews.",
         },
         eventfinder: {
           title: "EventFinder",
           subtitle: "Next.js · Azure",
           description:
-            "Live Next.js application on Azure for discovering real events from Wikidata, civic sources, and providers such as Ticketmaster.",
-          impact:
-            "Responsive search with valid-city and date filters, cross-source deduplication, API routes, and CI/CD pipeline.",
+            "Real-time event search engine aggregating Wikidata, civic feeds, and providers like Ticketmaster with cross-source deduplication.",
           challenge:
-            "Merge heterogeneous event feeds while removing duplicates and normalizing incomplete records on the fly.",
+            "Normalize heterogeneous event feeds and strip duplicates or invalid locations without slowing search.",
           architecture:
-            "Next.js and TypeScript with API routes handling cross-source normalization and deduplication, deployed via CI/CD on Azure.",
+            "Next.js and TypeScript with cross-source deduplication API routes and continuous deployment on Azure App Service.",
           outcome:
-            "Fast, clean event discovery filtered by verified city and date range.",
+            "Clean, reliable search results filterable by verified city and date range.",
         },
         isHormuzOpen: {
           title: "Is Hormuz Open",
-          subtitle: "Edge · Cloudflare",
+          subtitle: "Edge · Cloudflare Workers",
           description:
-            "Minimal web app reporting whether the Strait of Hormuz appears open, always citing a verifiable source.",
-          impact:
-            "End-to-end release on Cloudflare Workers with a custom domain, CI/CD, and instant edge response.",
+            "Minimal edge utility reporting at a glance whether the Strait of Hormuz appears open, always citing a verifiable source.",
           challenge:
-            "Provide an instant, transparent answer to a binary status question backed by verifiable citations.",
+            "Deliver an instant, transparent binary answer backed by verifiable sources at near-zero operating cost.",
           architecture:
-            "TypeScript edge service with Hono deployed on Cloudflare Workers with automated CI/CD.",
+            "TypeScript edge service with Hono on Cloudflare Workers, custom domain, and automated CI/CD.",
           outcome:
-            "Ultra-minimal UI with global low-latency delivery and near-zero operational overhead.",
+            "Global low-latency delivery paired with an intentionally stripped-back interface.",
         },
         exobabel: {
           title: "Exobabel",
-          subtitle: "ML · NASA Space Apps 2025",
+          subtitle: "AI & ML · NASA Space Apps 2025",
           description:
-            "NASA Space Apps Challenge 2025 project focused on exoplanet analysis and classification with a machine learning approach.",
-          impact:
-            "Integration of modern UI and data-driven logic on a high-complexity scientific domain.",
+            "NASA Space Apps Challenge 2025 platform for automatic exoplanet identification powered by machine learning.",
           challenge:
-            "Turn astronomical datasets and ML classification outputs into a clear, interactive exploration interface.",
+            "Turn open-source astronomical datasets and TensorFlow predictions into an interactive exploration tool.",
           architecture:
-            "React frontend connected to Python machine learning analysis pipelines, deployed on Azure Static Web Apps.",
+            "React frontend connected to Python and TensorFlow classification pipelines, deployed on Azure.",
           outcome:
-            "Working hackathon prototype translating complex exoplanet signals into clear visual insights.",
+            "End-to-end hackathon prototype presenting complex exoplanet candidates clearly.",
         },
         securityQuiz: {
           title: "Information Systems Security Quiz",
           subtitle: "PWA · Offline-first",
           description:
-            "PWA study simulator for the Information Systems Security exam, with multiple-choice questions derived from past papers.",
-          impact:
-            "Offline-first study experience with 73 statements, five languages, mistake explanations, and automatic deployment on Cloudflare Pages.",
+            "Installable Progressive Web App exam simulator featuring 73 annotated questions in 5 languages derived from past papers.",
           challenge:
-            "Build a fast, installable exam prep tool that works reliably on phones even without connectivity.",
+            "Build an instant mobile study tool that works reliably even with zero connectivity.",
           architecture:
-            "Zero-bloat HTML, CSS, and vanilla JavaScript Progressive Web App with offline caching on Cloudflare Pages.",
+            "Dependency-free HTML, CSS, and vanilla JavaScript PWA with offline caching deployed on Cloudflare Pages.",
           outcome:
-            "73 annotated questions across 5 languages with instant load times and clear error explanations.",
+            "Instant load times, mistake explanations, and full 5-language support.",
         },
       },
     },
+    skills: {
+      eyebrow: "Skills",
+      title: "Technical stack",
+      subtitle: "Technologies I work with across the stack. Items showing a count filter the matching projects above.",
+      coreLabel: "Core",
+      activeFilterPrefix: "Stack filter",
+      clearFilter: "Clear filter",
+      groups: [
+        {
+          id: "backend",
+          title: "Backend & Architecture",
+          summary: "Microservices, REST APIs, asynchronous integrations, and reliable persistence.",
+          core: ["Java", "Spring Boot", "Node.js", "REST API"],
+          secondary: ["JPA/Hibernate", "Feign", "JMS / Service Bus", "Microservices", "Python", "Ruby on Rails", "Rust"],
+        },
+        {
+          id: "frontend",
+          title: "Frontend & Product",
+          summary: "Reactive web interfaces, cross-platform desktop/mobile apps, and interactive UI.",
+          core: ["TypeScript", "React", "Next.js", "Angular"],
+          secondary: ["JavaScript", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
+        },
+        {
+          id: "dataAi",
+          title: "Database, Data & AI",
+          summary: "Relational & NoSQL modeling, data analytics, and machine learning pipelines.",
+          core: ["PostgreSQL", "SQL Server", "MongoDB", "Python"],
+          secondary: ["TensorFlow", "Machine Learning", "Data Analysis", "Supabase"],
+        },
+        {
+          id: "cloud",
+          title: "Cloud, Edge & Delivery",
+          summary: "Continuous delivery, containerization, edge computing, and Agile workflows.",
+          core: ["Azure", "AWS", "Cloudflare", "CI/CD"],
+          secondary: ["Azure DevOps", "Docker", "Git", "Agile/Scrum"],
+        },
+      ],
+    },
+    about: {
+      eyebrow: "Profile",
+      title: "From problem to product.",
+      intro:
+        "I pair strong foundations in Computer Engineering and AI with a pragmatic mindset: clean code, clear architectural trade-offs, and genuine care for user experience.",
+      educationTitle: "Education",
+      education: [
+        {
+          degree: "Master's Degree in Computer Engineering",
+          detail: "Artificial Intelligence & Data Analytics · Politecnico di Torino",
+        },
+        {
+          degree: "Bachelor's Degree in Computer Science",
+          detail: "University of Ferrara",
+        },
+      ],
+      languagesTitle: "Languages",
+      languages: [
+        { name: "Italian", level: "Native" },
+        { name: "English", level: "C1 / C2" },
+        { name: "French", level: "B1 / B2" },
+      ],
+    },
     contact: {
       eyebrow: "Contact",
-      title: "Let's discuss your next project",
+      title: "Let's build something solid",
       subtitle:
-        "Available remotely for professional collaborations, tech opportunities, and engineering challenges with clear goals.",
+        "Available remotely for engineering collaborations, backend/full-stack consulting, and meaningful technical challenges.",
       emailValue: "taiwo.o.solomon@gmail.com",
       primaryCta: "Email me",
       copyCta: "Copy address",
@@ -492,7 +526,7 @@ export const translations = {
     },
     command: {
       title: "Quick actions",
-      placeholder: "Search a project, section, or action...",
+      placeholder: "Search a project, technology, or action...",
       empty: "No matching actions.",
       close: "Close quick actions",
       groups: {
