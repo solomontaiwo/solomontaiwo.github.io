@@ -19,7 +19,7 @@ export const translations = {
       quickActions: "Azioni rapide",
     },
     hero: {
-      badge: "Remote-first · Disponibile per collaborazioni",
+      badge: "Disponibile per collaborazioni",
       headline: ["Architetture solide.", "Prodotti curati."],
       name: "Solomon Taiwo",
       role: "Software Engineer · Full Stack",
@@ -33,7 +33,6 @@ export const translations = {
       closePhoto: "Chiudi la foto",
       stats: {
         liveProducts: "Prodotti live",
-        nasaApps: "NASA Space Apps",
       },
       focusEyebrow: "Cosa costruisco",
       focusItems: [
@@ -54,7 +53,6 @@ export const translations = {
     projects: {
       eyebrow: "Progetti",
       title: "Progetti selezionati",
-      featured: "In evidenza · NASA Space Apps 2026",
       viewProject: "Apri progetto",
       openShort: "Apri",
       detailsCta: "Architettura & dettagli",
@@ -80,23 +78,18 @@ export const translations = {
         frontend: "React / Next.js",
         backend: "Java / Node / DB",
         cloud: "Cloud & Edge",
-        hackathon: "NASA Hackathon",
       },
       status: {
         live: "Live",
         completed: "Completato",
         inProgress: "In sviluppo",
       },
-      categories: {
-        hackathon: "Hackathon",
-        webApp: "Web App",
-      },
       items: {
         goNoGo: {
           title: "Go-No-Go",
-          subtitle: "3D & Co-op · NASA Space Apps 2026",
+          subtitle: "3D · Co-op",
           description:
-            "Simulatore educativo di missioni spaziali realizzato per la NASA Space Apps Challenge 2026: dalla definizione degli obiettivi al CubeSat, dall'orbita al lancio.",
+            "Simulatore educativo di missioni spaziali: dalla definizione degli obiettivi al CubeSat, dall'orbita al lancio.",
           challenge:
             "Rendere accessibile la progettazione orbitale in browser mantenendo rigore tecnico e gioco cooperativo in tempo reale.",
           architecture:
@@ -106,15 +99,15 @@ export const translations = {
         },
         ducat: {
           title: "Ducat",
-          subtitle: "Web · Desktop · iOS",
+          subtitle: "Web · iOS · macOS · Windows",
           description:
-            "App di finanza personale progettata per registrare una spesa in tre secondi, con budget chiari, statistiche e funzionamento offline-first.",
+            "App di finanza personale per registrare una spesa in pochi secondi, con budget, spese ricorrenti e statistiche. Si usa anche senza account, con i dati solo sul dispositivo.",
           challenge:
-            "Azzerare l'attrito nel tracciamento quotidiano delle spese mantenendo l'app immediata anche senza rete.",
+            "Rendere immediato il tracciamento quotidiano delle spese su web, telefono e computer, anche senza rete.",
           architecture:
-            "Unica base React distribuita su web, desktop e iPhone tramite Tauri, con sync e auth su Supabase e cache locale.",
+            "Un'unica base React: Capacitor per iPhone e iPad, Tauri per macOS e Windows, web su Cloudflare. Account e sincronizzazione su Supabase (PostgreSQL, Auth, Realtime).",
           outcome:
-            "Inserimento spese sotto i 3 secondi e build multipiattaforma pronta per l'App Store.",
+            "Web app live, installer macOS e Windows con aggiornamenti automatici, app iPhone e iPad in beta su TestFlight. Dieci lingue.",
         },
         seenary: {
           title: "Seenary",
@@ -154,15 +147,15 @@ export const translations = {
         },
         exobabel: {
           title: "Exobabel",
-          subtitle: "AI & ML · NASA Space Apps 2025",
+          subtitle: "AI & ML",
           description:
-            "Piattaforma sviluppata per la NASA Space Apps Challenge 2025 per l'identificazione automatica di esopianeti con modelli di machine learning.",
+            "Piattaforma per l'identificazione automatica di esopianeti con modelli di machine learning.",
           challenge:
             "Trasformare dataset astronomici open-source e predizioni TensorFlow in uno strumento esplorabile in pochi clic.",
           architecture:
             "Interfaccia React connessa a pipeline Python e TensorFlow per analisi e classificazione, distribuita su Azure.",
           outcome:
-            "Prototipo end-to-end consegnato nei tempi dell'hackathon con visualizzazione chiara dei candidati esopianeti.",
+            "Prototipo end-to-end con visualizzazione chiara dei candidati esopianeti.",
         },
         securityQuiz: {
           title: "Quiz Sicurezza dei Sistemi Informativi",
@@ -243,7 +236,7 @@ export const translations = {
       eyebrow: "Contatti",
       title: "Costruiamo qualcosa di solido",
       subtitle:
-        "Disponibile da remoto per collaborazioni tecniche, consulenza backend/full-stack e nuove sfide ingegneristiche.",
+        "Disponibile per collaborazioni tecniche, consulenza backend/full-stack e nuove sfide ingegneristiche.",
       emailValue: "taiwo.o.solomon@gmail.com",
       primaryCta: "Scrivimi via email",
       copyCta: "Copia indirizzo",
@@ -263,14 +256,12 @@ export const translations = {
         copyEmail: "Copia email",
         toggleTheme: "Cambia tema",
         toggleLanguage: "Switch to English",
-        filterNasa: "Filtra progetti NASA Hackathon",
         resetFilter: "Mostra tutti i progetti",
       },
     },
     backToTop: "Torna su",
     footer: {
       shortcutHint: "Premi ⌘K per azioni rapide",
-      remoteNote: "Remote-first",
     },
   },
 
@@ -294,7 +285,7 @@ export const translations = {
       quickActions: "Quick actions",
     },
     hero: {
-      badge: "Remote-first · Available for collaborations",
+      badge: "Available for collaborations",
       headline: ["Solid architectures.", "Polished products."],
       name: "Solomon Taiwo",
       role: "Software Engineer · Full Stack",
@@ -308,7 +299,6 @@ export const translations = {
       closePhoto: "Close photo",
       stats: {
         liveProducts: "Live products",
-        nasaApps: "NASA Space Apps",
       },
       focusEyebrow: "What I build",
       focusItems: [
@@ -329,7 +319,6 @@ export const translations = {
     projects: {
       eyebrow: "Projects",
       title: "Selected projects",
-      featured: "Featured · NASA Space Apps 2026",
       viewProject: "Open project",
       openShort: "Open",
       detailsCta: "Architecture & details",
@@ -355,23 +344,18 @@ export const translations = {
         frontend: "React / Next.js",
         backend: "Java / Node / DB",
         cloud: "Cloud & Edge",
-        hackathon: "NASA Hackathon",
       },
       status: {
         live: "Live",
         completed: "Completed",
         inProgress: "In progress",
       },
-      categories: {
-        hackathon: "Hackathon",
-        webApp: "Web App",
-      },
       items: {
         goNoGo: {
           title: "Go-No-Go",
-          subtitle: "3D & Co-op · NASA Space Apps 2026",
+          subtitle: "3D · Co-op",
           description:
-            "Educational space mission design simulator built for NASA Space Apps Challenge 2026: from mission goals and CubeSat assembly to orbit and launch.",
+            "Educational space mission design simulator: from mission goals and CubeSat assembly to orbit and launch.",
           challenge:
             "Make orbital mission planning intuitive in the browser while preserving physics accuracy and real-time cooperative gameplay.",
           architecture:
@@ -381,15 +365,15 @@ export const translations = {
         },
         ducat: {
           title: "Ducat",
-          subtitle: "Web · Desktop · iOS",
+          subtitle: "Web · iOS · macOS · Windows",
           description:
-            "Personal finance app built to log an expense in three seconds, with clear budgets, insights, and offline-first speed.",
+            "Personal finance app to log an expense in seconds, with budgets, recurring expenses and analytics. It also works without an account, keeping data on the device only.",
           challenge:
-            "Eliminate friction from daily expense tracking while keeping everything fast and usable without connectivity.",
+            "Make daily expense tracking immediate on web, phone and desktop, even without a connection.",
           architecture:
-            "Single React codebase shipped across web, desktop, and iPhone via Tauri, paired with Supabase auth/sync and local caching.",
+            "A single React codebase: Capacitor for iPhone and iPad, Tauri for macOS and Windows, web on Cloudflare. Accounts and sync on Supabase (PostgreSQL, Auth, Realtime).",
           outcome:
-            "Sub-3-second expense entry and an App Store-ready cross-platform build.",
+            "Live web app, macOS and Windows installers with auto-updates, iPhone and iPad app in TestFlight beta. Ten languages.",
         },
         seenary: {
           title: "Seenary",
@@ -429,15 +413,15 @@ export const translations = {
         },
         exobabel: {
           title: "Exobabel",
-          subtitle: "AI & ML · NASA Space Apps 2025",
+          subtitle: "AI & ML",
           description:
-            "NASA Space Apps Challenge 2025 platform for automatic exoplanet identification powered by machine learning.",
+            "Platform for automatic exoplanet identification powered by machine learning.",
           challenge:
             "Turn open-source astronomical datasets and TensorFlow predictions into an interactive exploration tool.",
           architecture:
             "React frontend connected to Python and TensorFlow classification pipelines, deployed on Azure.",
           outcome:
-            "End-to-end hackathon prototype presenting complex exoplanet candidates clearly.",
+            "End-to-end prototype presenting complex exoplanet candidates clearly.",
         },
         securityQuiz: {
           title: "Information Systems Security Quiz",
@@ -518,7 +502,7 @@ export const translations = {
       eyebrow: "Contact",
       title: "Let's build something solid",
       subtitle:
-        "Available remotely for engineering collaborations, backend/full-stack consulting, and meaningful technical challenges.",
+        "Available for engineering collaborations, backend/full-stack consulting, and meaningful technical challenges.",
       emailValue: "taiwo.o.solomon@gmail.com",
       primaryCta: "Email me",
       copyCta: "Copy address",
@@ -538,14 +522,12 @@ export const translations = {
         copyEmail: "Copy email",
         toggleTheme: "Toggle theme",
         toggleLanguage: "Passa a italiano",
-        filterNasa: "Filter NASA Hackathon projects",
         resetFilter: "Show all projects",
       },
     },
     backToTop: "Back to top",
     footer: {
       shortcutHint: "Press ⌘K for quick actions",
-      remoteNote: "Remote-first",
     },
   },
 };

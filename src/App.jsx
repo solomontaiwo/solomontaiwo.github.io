@@ -32,8 +32,7 @@ const projectCatalog = [
     link: "https://gonogogame.space/en",
     hostLabel: "gonogogame.space",
     tech: ["Three.js", "Node.js", "PostgreSQL", "NASA GMAT", "Azure", "CI/CD"],
-    groups: ["backend", "cloud", "hackathon"],
-    category: "hackathon",
+    groups: ["backend", "cloud"],
     status: "live",
     featured: true,
   },
@@ -43,9 +42,8 @@ const projectCatalog = [
     image: "/images/projects/ducat/ducat.webp",
     link: "https://ducatapp.com/",
     hostLabel: "ducatapp.com",
-    tech: ["React", "Tauri", "Supabase", "iOS"],
-    groups: ["frontend", "backend"],
-    category: "webApp",
+    tech: ["React", "Capacitor", "Tauri", "Supabase", "Cloudflare", "CI/CD"],
+    groups: ["frontend", "backend", "cloud"],
     status: "live",
   },
   {
@@ -56,7 +54,6 @@ const projectCatalog = [
     hostLabel: "amplifyapp.com",
     tech: ["Next.js", "Java", "Spring", "AWS", "CI/CD"],
     groups: ["frontend", "backend", "cloud"],
-    category: "webApp",
     status: "live",
   },
   {
@@ -67,7 +64,6 @@ const projectCatalog = [
     hostLabel: "azurewebsites.net",
     tech: ["Next.js", "TypeScript", "API", "Azure", "CI/CD"],
     groups: ["frontend", "cloud"],
-    category: "webApp",
     status: "live",
   },
   {
@@ -78,7 +74,6 @@ const projectCatalog = [
     hostLabel: "is-hormuz-open.com",
     tech: ["TypeScript", "Cloudflare", "Hono", "CI/CD"],
     groups: ["cloud"],
-    category: "webApp",
     status: "live",
   },
   {
@@ -88,8 +83,7 @@ const projectCatalog = [
     link: "https://witty-field-0719a7f03.2.azurestaticapps.net/",
     hostLabel: "azurestaticapps.net",
     tech: ["React", "Python", "TensorFlow", "ML", "Azure"],
-    groups: ["frontend", "backend", "hackathon"],
-    category: "hackathon",
+    groups: ["frontend", "backend"],
     status: "live",
   },
   {
@@ -100,7 +94,6 @@ const projectCatalog = [
     hostLabel: "pages.dev",
     tech: ["HTML", "CSS", "JavaScript", "PWA", "Cloudflare", "CI/CD"],
     groups: ["frontend", "cloud"],
-    category: "webApp",
     status: "live",
   },
 ];
@@ -124,7 +117,7 @@ const socialLinks = [
   { id: "instagram", label: "Instagram", hint: "@solomon.taiwo", href: "https://www.instagram.com/solomon.taiwo/", Icon: FaInstagram },
 ];
 
-const FILTER_KEYS = ["all", "frontend", "backend", "cloud", "hackathon"];
+const FILTER_KEYS = ["all", "frontend", "backend", "cloud"];
 const SECTION_IDS = ["home", "projects", "skills", "about", "contact"];
 const PHOTO = {
   thumb: "/images/solomon-profile-thumb.jpg",
@@ -197,13 +190,12 @@ function ProjectCard({ project, t, isFlagship, archOpen, onToggleArch, onOpenDet
         <span className="live-pill">
           <span className="live-dot-static" aria-hidden="true" />
           {t.projects.status[project.status]}
-          {isFlagship ? ` · ${t.projects.categories[project.category]}` : ""}
         </span>
       </a>
 
       <div className="project-body">
         <div className="project-header-line">
-          <span className="eyebrow">{isFlagship ? t.projects.featured : content.subtitle}</span>
+          <span className="eyebrow">{content.subtitle}</span>
         </div>
         <h3>
           <a href={project.link} target="_blank" rel="noopener noreferrer">
@@ -873,17 +865,6 @@ function App() {
         run: () => setLanguage(language === "it" ? "en" : "it"),
       },
       {
-        id: "filter-nasa",
-        group: t.command.groups.actions,
-        label: t.command.items.filterNasa,
-        hint: "NASA",
-        keywords: "nasa hackathon space go-no-go exobabel",
-        run: () => {
-          handleCategoryFilter("hackathon");
-          scrollToId("projects");
-        },
-      },
-      {
         id: "nav-projects",
         group: t.command.groups.navigation,
         label: t.nav.projects,
@@ -928,11 +909,6 @@ function App() {
 
     return [...baseActions, ...projectActions];
   }, [t, applyTheme, copyEmail, themePref, language, setLanguage, handleCategoryFilter, scrollToId, openProjectDialog]);
-
-  const nasaCount = useMemo(
-    () => projectCatalog.filter((project) => project.category === "hackathon").length,
-    []
-  );
 
   const countLabel = !isFiltered && !showAllProjects && matchedProjects.length > visibleProjects.length
     ? t.projects.countPartial
@@ -1146,10 +1122,6 @@ function App() {
               <div className="bento-card stat-card" data-reveal style={{ "--reveal-delay": "60ms" }} onPointerMove={handleSpotlightMove}>
                 <strong>{projectCatalog.length}</strong>
                 <span>{t.hero.stats.liveProducts}</span>
-              </div>
-              <div className="bento-card stat-card" data-reveal style={{ "--reveal-delay": "110ms" }} onPointerMove={handleSpotlightMove}>
-                <strong>{nasaCount}×</strong>
-                <span>{t.hero.stats.nasaApps}</span>
               </div>
             </div>
 
@@ -1367,7 +1339,7 @@ function App() {
 
       <footer className="page-width site-footer">
         <p>
-          © {new Date().getFullYear()} {t.hero.name} · {t.footer.remoteNote}
+          © {new Date().getFullYear()} {t.hero.name}
         </p>
         <div className="footer-right">
           <button type="button" className="footer-cmd-hint" onClick={() => setCmdOpen(true)}>

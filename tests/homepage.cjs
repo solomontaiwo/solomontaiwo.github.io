@@ -15,7 +15,7 @@ const fs = require('node:fs');
   try {
     for (const width of [1440, 1024, 768, 390, 320]) {
       const mobile = width <= 720;
-      const page = await browser.newPage({ viewport: { width, height: 960 }, locale: 'it-IT', colorScheme: 'light' });
+      const page = await browser.newPage({ viewport: { width, height: 960 }, locale: 'it-IT', colorScheme: 'light', reducedMotion: 'reduce' });
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(process.env.SITE_URL || 'http://127.0.0.1:3000/', { waitUntil: 'networkidle' });
@@ -47,8 +47,8 @@ const fs = require('node:fs');
       assert.equal(await archBtn.getAttribute('aria-expanded'), 'false');
 
       // Category filtering shows all matching projects immediately
-      await page.getByRole('button', { name: 'NASA Hackathon' }).click();
-      assert.equal(await page.locator('.project-card').count(), 2);
+      await page.getByRole('button', { name: 'Cloud & Edge' }).click();
+      assert.equal(await page.locator('.project-card').count(), 6);
       await page.getByRole('button', { name: 'In evidenza' }).click();
       assert.equal(await page.locator('.project-card').count(), 3);
 
@@ -95,7 +95,7 @@ const fs = require('node:fs');
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.locator('.cmd-trigger').click();
       await page.locator('.cmd-dialog').waitFor();
-      await page.locator('.cmd-input').fill('NASA');
+      await page.locator('.cmd-input').fill('Go-No-Go');
       assert.equal(await page.locator('.cmd-item').count() >= 1, true);
       await page.keyboard.press('Escape');
       await page.locator('.cmd-dialog').waitFor({ state: 'detached' });
