@@ -121,10 +121,31 @@ const FILTER_KEYS = ["all", "frontend", "backend", "cloud"];
 const SECTION_IDS = ["home", "projects", "skills", "about", "contact"];
 const PHOTO = {
   thumb: "/images/solomon-profile-thumb.jpg",
-  src: "/images/solomon-profile-photo.jpg",
-  width: 2285,
-  height: 2233,
+  src: "/images/solomon-profile-photo.webp",
+  width: 1400,
+  height: 1368,
 };
+
+// Fetch and decode the large portrait while the browser is idle, so the zoom
+// animation never starts on an image that is still downloading.
+let photoPreload = null;
+let photoReady = false;
+const preloadPhoto = () => {
+  if (photoPreload || typeof Image === "undefined") return photoPreload;
+  const img = new Image();
+  img.src = PHOTO.src;
+  photoPreload = (img.decode ? img.decode() : Promise.resolve())
+    .catch(() => {})
+    .then(() => {
+      photoReady = true;
+    });
+  return photoPreload;
+};
+// Resolves once the portrait is decoded, or after maxWait ms on a slow connection.
+const waitForPhoto = (maxWait = 700) =>
+  photoReady
+    ? Promise.resolve()
+    : Promise.race([preloadPhoto(), new Promise((resolve) => setTimeout(resolve, maxWait))]);
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -645,6 +666,20 @@ function App() {
   const [dialog, setDialog] = useState(null);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    const start = () => preloadPhoto();
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(start, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(start, 2000);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const openPhoto = useCallback(() => {
+    waitForPhoto().then(() => setPhotoState("open"));
+  }, []);
+
   const avatarRef = useRef(null);
   const settingsBtnRef = useRef(null);
   const cmdTriggerRef = useRef(null);
@@ -979,7 +1014,9 @@ function App() {
               data-hidden={photoState !== "closed"}
               aria-haspopup="dialog"
               aria-label={t.hero.openPhoto}
-              onClick={() => setPhotoState("open")}
+              onPointerEnter={preloadPhoto}
+              onFocus={preloadPhoto}
+              onClick={openPhoto}
             >
               <img src={PHOTO.thumb} alt="" width="40" height="40" />
             </button>
