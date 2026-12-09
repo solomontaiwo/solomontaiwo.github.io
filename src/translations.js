@@ -34,7 +34,6 @@ export const translations = {
       stats: {
         liveProducts: "Prodotti live",
       },
-      focusEyebrow: "Cosa costruisco",
       focusItems: [
         {
           label: "Backend",
@@ -237,6 +236,8 @@ export const translations = {
       title: "Costruiamo qualcosa di solido",
       subtitle:
         "Disponibile per collaborazioni tecniche, consulenza backend/full-stack e nuove sfide ingegneristiche.",
+      closingTitle: "Hai un progetto in mente?",
+      closingSubtitle: "Raccontami di cosa hai bisogno e ne parliamo.",
       emailValue: "taiwo.o.solomon@gmail.com",
       primaryCta: "Scrivimi via email",
       copyCta: "Copia indirizzo",
@@ -300,7 +301,6 @@ export const translations = {
       stats: {
         liveProducts: "Live products",
       },
-      focusEyebrow: "What I build",
       focusItems: [
         {
           label: "Backend",
@@ -503,6 +503,8 @@ export const translations = {
       title: "Let's build something solid",
       subtitle:
         "Available for engineering collaborations, backend/full-stack consulting, and meaningful technical challenges.",
+      closingTitle: "Have a project in mind?",
+      closingSubtitle: "Tell me what you need and let's talk it through.",
       emailValue: "taiwo.o.solomon@gmail.com",
       primaryCta: "Email me",
       copyCta: "Copy address",

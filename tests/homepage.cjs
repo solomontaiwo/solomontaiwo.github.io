@@ -4,6 +4,26 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
+// Every row of the project grid must reach both edges: no empty cells.
+async function assertNoGridHoles(page, label) {
+  const rows = await page.evaluate(() => {
+    const grid = document.querySelector('#project-grid').getBoundingClientRect();
+    const byRow = new Map();
+    document.querySelectorAll('.project-card').forEach((card) => {
+      const r = card.getBoundingClientRect();
+      const key = card.offsetTop; // unaffected by the hover lift transform
+      const row = byRow.get(key) || { left: Infinity, right: -Infinity };
+      row.left = Math.min(row.left, r.left);
+      row.right = Math.max(row.right, r.right);
+      byRow.set(key, row);
+    });
+    return { grid: { left: grid.left, right: grid.right }, rows: [...byRow.values()] };
+  });
+  for (const row of rows.rows) {
+    assert.equal(Math.abs(row.left - rows.grid.left) <= 2 && Math.abs(row.right - rows.grid.right) <= 2, true, `Project grid row has a hole (${label}): ${JSON.stringify(rows)}`);
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({
     headless: true,
@@ -13,9 +33,12 @@ const fs = require('node:fs');
   if (output) fs.mkdirSync(output, { recursive: true });
 
   try {
-    for (const width of [1440, 1024, 768, 390, 320]) {
+    // [width, height]: includes the iPhone Duo inner display (landscape ~871x547, portrait 669x951)
+    for (const [width, height] of [[2560, 1440], [1920, 1080], [1440, 960], [1024, 960], [871, 547], [768, 960], [669, 951], [390, 960], [320, 960]]) {
+      const gridCols = width >= 1680 ? 4 : width >= 1000 ? 3 : width >= 560 ? 2 : 1;
+      const initial = gridCols > 1 ? 7 : 3; // multi-column grids show every project; single column starts with 3
       const mobile = width <= 720;
-      const page = await browser.newPage({ viewport: { width, height: 960 }, locale: 'it-IT', colorScheme: 'light', reducedMotion: 'reduce' });
+      const page = await browser.newPage({ viewport: { width, height }, locale: 'it-IT', colorScheme: 'light', reducedMotion: 'reduce' });
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(process.env.SITE_URL || 'http://127.0.0.1:3000/', { waitUntil: 'networkidle' });
@@ -30,13 +53,18 @@ const fs = require('node:fs');
       assert.equal(await page.locator('.language-pills li').count(), 3, 'Three spoken languages');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `No horizontal overflow at ${width}px`);
 
-      // Projects: compact 3 visible initially (Go-No-Go flagship + 2), expandable to all 7
-      assert.equal(await page.locator('.project-card').count(), 3);
+      // Projects: compact first row initially (Go-No-Go flagship + 2, or + 3 on large displays), expandable to all 7
+      assert.equal(await page.locator('.project-card').count(), initial);
       assert.equal(await page.locator('.project-card.is-flagship h3').textContent(), 'Go-No-Go');
-      await page.locator('.projects-toggle-btn').click();
-      assert.equal(await page.locator('.project-card').count(), 7);
-      await page.locator('.projects-toggle-btn').click();
-      assert.equal(await page.locator('.project-card').count(), 3);
+      if (gridCols === 1) {
+        await page.locator('.projects-toggle-btn').click();
+        assert.equal(await page.locator('.project-card').count(), 7);
+        await page.locator('.projects-toggle-btn').click();
+        assert.equal(await page.locator('.project-card').count(), initial);
+      } else {
+        assert.equal(await page.locator('.projects-toggle-btn').count(), 0, 'No "show more" toggle on multi-column grids');
+        await assertNoGridHoles(page, `all projects at ${width}px`);
+      }
 
       // Inline architecture drawer on Go-No-Go
       const archBtn = page.locator('.project-card.is-flagship .arch-toggle-btn');
@@ -49,8 +77,9 @@ const fs = require('node:fs');
       // Category filtering shows all matching projects immediately
       await page.getByRole('button', { name: 'Cloud & Edge' }).click();
       assert.equal(await page.locator('.project-card').count(), 6);
+      if (gridCols > 1) await assertNoGridHoles(page, `Cloud filter at ${width}px`);
       await page.getByRole('button', { name: 'In evidenza' }).click();
-      assert.equal(await page.locator('.project-card').count(), 3);
+      assert.equal(await page.locator('.project-card').count(), initial);
 
       // Skill-to-project cross filtering
       const awsSkill = page.locator('#skills button.skill-chip', { hasText: 'AWS' }).first();
@@ -58,13 +87,13 @@ const fs = require('node:fs');
       await awsSkill.click();
       assert.equal(await page.locator('.project-card').count(), 1);
       await page.locator('.active-skill-pill').click();
-      assert.equal(await page.locator('.project-card').count(), 3);
+      assert.equal(await page.locator('.project-card').count(), initial);
 
       // Copy email feedback
-      const copyBtn = page.locator('.hero-actions .copy-btn');
+      const copyBtn = page.locator('.copy-btn:visible, .contact-btn-copy:visible').first(); // hero button on narrow screens, contact tile on wide ones
       await copyBtn.scrollIntoViewIfNeeded();
       await copyBtn.click();
-      assert.equal(await copyBtn.textContent().then((t) => t.includes('Email copiata')), true);
+      assert.equal(await copyBtn.textContent().then((t) => /Email copiata|Indirizzo copiato/.test(t)), true);
 
       // Portrait FLIP viewer
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -88,6 +117,7 @@ const fs = require('node:fs');
       assert.notEqual(await dialog.locator('h2').textContent(), firstTitle);
       const box = await dialog.boundingBox();
       assert.equal(box.x >= 0 && box.x + box.width <= width + 1, true, 'Dialog fits viewport');
+      assert.equal(box.y >= 0 && box.y + box.height <= height + 1, true, `Dialog fits viewport height at ${width}x${height}`);
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'detached' });
 
@@ -123,6 +153,7 @@ const fs = require('node:fs');
 
       // Images loaded & contact mailto valid
       const broken = await page.locator('img:visible').evaluateAll(async (images) => {
+        images.forEach((img) => { img.loading = 'eager'; }); // off-screen lazy images would never load
         await Promise.all(images.map((img) => img.decode().catch(() => {})));
         return images.filter((img) => !img.naturalWidth).map((img) => img.src);
       });

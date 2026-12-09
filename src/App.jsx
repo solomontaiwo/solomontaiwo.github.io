@@ -98,7 +98,37 @@ const projectCatalog = [
   },
 ];
 
+// Project grid columns by viewport width (mirrors the CSS breakpoints). With two
+// or more columns every project is shown; the "show more" toggle only exists on
+// the single-column layout.
 const INITIAL_PROJECT_LIMIT = 3;
+
+// Column spans that keep the grid free of holes: the flagship takes a full row
+// (half a row on 4 columns) and the last card stretches over any leftover cells.
+function layoutSpans(count, cols, hasFlagship) {
+  const spans = Array(count).fill(1);
+  if (cols < 2 || count === 0) return spans;
+  let used = 0;
+  if (hasFlagship) {
+    spans[0] = cols === 4 ? 2 : cols;
+    used = spans[0] % cols;
+  }
+  for (let i = hasFlagship ? 1 : 0; i < count; i += 1) used = (used + 1) % cols;
+  if (used !== 0) spans[count - 1] += cols - used;
+  return spans;
+}
+
+function useMatchMedia(query) {
+  const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
+}
 
 const SKILL_ALIASES = {
   "Spring Boot": ["Spring", "Spring Boot"],
@@ -192,12 +222,17 @@ function useScrollReveal() {
 }
 
 /* ---------- Project Card ---------- */
-function ProjectCard({ project, t, isFlagship, archOpen, onToggleArch, onOpenDetails, onTechClick, activeSkill }) {
+function ProjectCard({ project, t, span = 1, isFlagship, archOpen, onToggleArch, onOpenDetails, onTechClick, activeSkill }) {
   const content = t.projects.items[project.id];
   return (
     <article
-      className={`bento-card project-card${isFlagship ? " is-flagship" : ""}`}
+      className={`bento-card project-card${isFlagship ? " is-flagship" : ""}${span > 1 ? " is-wide" : ""}`}
       data-project-id={project.id}
+      style={{
+        viewTransitionName: `project-${project.id}`,
+        viewTransitionClass: "project-card",
+        ...(span > 1 ? { gridColumn: `span ${span}` } : null),
+      }}
       onPointerMove={handleSpotlightMove}
     >
       <a
@@ -773,6 +808,24 @@ function App() {
     };
   }, []);
 
+  const navRef = useRef(null);
+  const [navPill, setNavPill] = useState({ visible: false });
+  const measureNav = useCallback(() => {
+    const link = navRef.current?.querySelector('a[aria-current="location"]');
+    setNavPill((prev) => {
+      if (!link || !link.offsetWidth) return prev.visible ? { ...prev, visible: false, instant: false } : prev;
+      const next = { x: link.offsetLeft, y: link.offsetTop, w: link.offsetWidth, h: link.offsetHeight, visible: true };
+      const same = prev.visible && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h;
+      return same ? prev : { ...next, instant: !prev.visible };
+    });
+  }, []);
+  useLayoutEffect(measureNav, [measureNav, activeSection, language]);
+  useEffect(() => {
+    window.addEventListener("resize", measureNav);
+    document.fonts?.ready?.then(measureNav);
+    return () => window.removeEventListener("resize", measureNav);
+  }, [measureNav]);
+
   const keepBar = () => {
     navLockRef.current = Date.now() + 1000;
     setHeaderHidden(false);
@@ -835,12 +888,23 @@ function App() {
     });
   }, [activeFilter, activeSkill]);
 
+  const isXL = useMatchMedia("(min-width: 1680px)");
+  const isLG = useMatchMedia("(min-width: 1000px)");
+  const isMD = useMatchMedia("(min-width: 560px)");
+  const gridCols = isXL ? 4 : isLG ? 3 : isMD ? 2 : 1;
+  const initialLimit = gridCols > 1 ? Infinity : INITIAL_PROJECT_LIMIT;
+
   const visibleProjects = useMemo(() => {
     if (isFiltered || showAllProjects) return matchedProjects;
-    return matchedProjects.slice(0, INITIAL_PROJECT_LIMIT);
-  }, [isFiltered, showAllProjects, matchedProjects]);
+    return matchedProjects.slice(0, initialLimit);
+  }, [isFiltered, showAllProjects, matchedProjects, initialLimit]);
 
-  const hiddenCount = !isFiltered ? Math.max(0, matchedProjects.length - INITIAL_PROJECT_LIMIT) : 0;
+  const hiddenCount = !isFiltered && Number.isFinite(initialLimit) ? Math.max(0, matchedProjects.length - initialLimit) : 0;
+  const hasFlagship = Boolean(visibleProjects[0]?.featured && !activeSkill && activeFilter === "all");
+  const projectSpans = useMemo(
+    () => layoutSpans(visibleProjects.length, gridCols, hasFlagship),
+    [visibleProjects.length, gridCols, hasFlagship],
+  );
 
   const skillProjectCounts = useMemo(() => {
     const counts = {};
@@ -955,13 +1019,13 @@ function App() {
 
   const mailto = `mailto:${t.contact.emailValue}`;
 
-  const renderSkillPill = (item, isCore) => {
+  const renderSkillPill = (item, isCore, index) => {
     const matches = skillProjectCounts[item] || 0;
     const isActive = activeSkill && activeSkill.toLowerCase() === item.toLowerCase();
     const variantClass = isCore ? " is-core" : "";
     if (matches > 0) {
       return (
-        <li key={item}>
+        <li key={item} style={{ "--i": index }}>
           <button
             type="button"
             className={`skill-chip is-interactive${variantClass}${isActive ? " is-active" : ""}`}
@@ -977,11 +1041,74 @@ function App() {
       );
     }
     return (
-      <li key={item}>
+      <li key={item} style={{ "--i": index }}>
         <span className={`skill-chip${variantClass}`}>{item}</span>
       </li>
     );
   };
+
+  const renderContact = (variant, id) => (
+    <section
+      id={id}
+      className={`contact-card ${variant}`}
+      data-reveal
+      style={{ "--reveal-delay": "70ms" }}
+      onPointerMove={variant === "hero-contact" ? handleSpotlightMove : undefined}
+    >
+      <div className="contact-copy">
+        <p className="eyebrow contact-eyebrow">{t.contact.eyebrow}</p>
+        {variant === "contact-band" ? (
+          <>
+            <h2>
+              <span className="copy-narrow">{t.contact.title}</span>
+              <span className="copy-wide">{t.contact.closingTitle}</span>
+            </h2>
+            <p>
+              <span className="copy-narrow">{t.contact.subtitle}</span>
+              <span className="copy-wide">{t.contact.closingSubtitle}</span>
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>{t.contact.title}</h2>
+            <p>{t.contact.subtitle}</p>
+          </>
+        )}
+      </div>
+
+      <div className="contact-actions-col">
+        <div className="contact-primary-row">
+          <a className="contact-btn-primary" href={mailto}>
+            <FaEnvelope aria-hidden="true" />
+            <span>{t.contact.primaryCta}</span>
+            <FaArrowRight aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            className={`contact-btn-copy${copied ? " is-copied" : ""}`}
+            onClick={copyEmail}
+          >
+            {copied ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
+            <span>{copied ? t.contact.copiedCta : t.contact.emailValue}</span>
+          </button>
+        </div>
+
+        <ul className="contact-socials">
+          {socialLinks.map(({ id: socialId, label, hint, href, Icon }) => (
+            <li key={socialId}>
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                <span className="social-left">
+                  <Icon aria-hidden="true" />
+                  <span>{label}</span>
+                </span>
+                <span className="social-hint">{hint} ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 
   return (
     <div className="portfolio">
@@ -1028,7 +1155,16 @@ function App() {
             </div>
           </div>
 
-          <nav className="desktop-nav" aria-label={t.nav.navigation}>
+          <nav ref={navRef} className="desktop-nav" aria-label={t.nav.navigation}>
+            <span
+              className={`nav-indicator${navPill.visible ? " is-visible" : ""}${navPill.instant ? " is-instant" : ""}`}
+              style={
+                navPill.visible
+                  ? { width: navPill.w, height: navPill.h, transform: `translate(${navPill.x}px, ${navPill.y}px)` }
+                  : undefined
+              }
+              aria-hidden="true"
+            />
             <a href="#projects" onClick={keepBar} aria-current={activeSection === "projects" ? "location" : undefined}>
               {t.nav.projects}
             </a>
@@ -1124,16 +1260,15 @@ function App() {
       <main id="main" className="page-width">
         {/* ---------- Hero Bento Grid ---------- */}
         <section id="home" className="hero-bento">
-          <div className="bento-card hero-main" data-reveal onPointerMove={handleSpotlightMove}>
+          <div className="bento-card hero-main" onPointerMove={handleSpotlightMove}>
             <div className="hero-top">
               <div className="availability-pill">
                 <span className="live-dot-pulse" aria-hidden="true" />
                 <span>{t.hero.badge}</span>
               </div>
               <h1>
-                {t.hero.headline[0]}
-                <br />
-                <span>{t.hero.headline[1]}</span>
+                <span className="h1-line">{t.hero.headline[0]}</span>{" "}
+                <span className="h1-line is-muted">{t.hero.headline[1]}</span>
               </h1>
               <p className="hero-description">{t.hero.description}</p>
             </div>
@@ -1152,28 +1287,22 @@ function App() {
                 <span>{copied ? t.hero.emailCopied : t.hero.copyEmail}</span>
               </button>
             </div>
-          </div>
 
-          <div className="hero-side">
-            <div className="hero-stats">
-              <div className="bento-card stat-card" data-reveal style={{ "--reveal-delay": "60ms" }} onPointerMove={handleSpotlightMove}>
+            <ul className="hero-facts">
+              <li className="hero-fact">
                 <strong>{projectCatalog.length}</strong>
                 <span>{t.hero.stats.liveProducts}</span>
-              </div>
-            </div>
-
-            <div className="bento-card snapshot-card" data-reveal style={{ "--reveal-delay": "150ms" }} onPointerMove={handleSpotlightMove}>
-              <span className="eyebrow">{t.hero.focusEyebrow}</span>
-              <dl className="snapshot-list">
-                {t.hero.focusItems.map((item) => (
-                  <div key={item.label} className="snapshot-row">
-                    <dt>{item.label}</dt>
-                    <dd>{item.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+              </li>
+              {t.hero.focusItems.map((item) => (
+                <li key={item.label} className="hero-fact">
+                  <strong>{item.label}</strong>
+                  <span>{item.value}</span>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          {renderContact("hero-contact")}
         </section>
 
         {/* ---------- Projects Section ---------- */}
@@ -1235,6 +1364,7 @@ function App() {
                     key={project.id}
                     project={project}
                     t={t}
+                    span={projectSpans[idx]}
                     isFlagship={Boolean(project.featured && idx === 0 && !activeSkill && activeFilter === "all")}
                     archOpen={archOpen}
                     onToggleArch={() => setArchOpen((open) => !open)}
@@ -1292,8 +1422,8 @@ function App() {
                 </div>
 
                 <ul className="skill-chips" aria-label={group.title}>
-                  {group.core.map((item) => renderSkillPill(item, true))}
-                  {group.secondary.map((item) => renderSkillPill(item, false))}
+                  {group.core.map((item, i) => renderSkillPill(item, true, i))}
+                  {group.secondary.map((item, i) => renderSkillPill(item, false, group.core.length + i))}
                 </ul>
               </article>
             ))}
@@ -1301,13 +1431,15 @@ function App() {
         </section>
 
         {/* ---------- Profile & Contact Row ---------- */}
-        <section id="about" className="section bottom-bento">
+        <section id="about" className="section bottom-stack">
           <div className="bento-card profile-card" data-reveal onPointerMove={handleSpotlightMove}>
-            <p className="eyebrow">{t.about.eyebrow}</p>
-            <h2>{t.about.title}</h2>
-            <p className="profile-intro">{t.about.intro}</p>
+            <div className="profile-col profile-lead">
+              <p className="eyebrow">{t.about.eyebrow}</p>
+              <h2>{t.about.title}</h2>
+              <p className="profile-intro">{t.about.intro}</p>
+            </div>
 
-            <div className="education-block">
+            <div className="profile-col education-block">
               <h3>{t.about.educationTitle}</h3>
               <ol className="timeline">
                 {t.about.education.map((entry) => (
@@ -1319,7 +1451,7 @@ function App() {
               </ol>
             </div>
 
-            <div className="languages-block">
+            <div className="profile-col languages-block">
               <h3>{t.about.languagesTitle}</h3>
               <ul className="language-pills">
                 {t.about.languages.map((lang) => (
@@ -1332,45 +1464,7 @@ function App() {
             </div>
           </div>
 
-          <section id="contact" className="contact-card is-compact" data-reveal style={{ "--reveal-delay": "70ms" }}>
-            <div className="contact-copy">
-              <p className="eyebrow contact-eyebrow">{t.contact.eyebrow}</p>
-              <h2>{t.contact.title}</h2>
-              <p>{t.contact.subtitle}</p>
-            </div>
-
-            <div className="contact-actions-col">
-              <div className="contact-primary-row">
-                <a className="contact-btn-primary" href={mailto}>
-                  <FaEnvelope aria-hidden="true" />
-                  <span>{t.contact.primaryCta}</span>
-                  <FaArrowRight aria-hidden="true" />
-                </a>
-                <button
-                  type="button"
-                  className={`contact-btn-copy${copied ? " is-copied" : ""}`}
-                  onClick={copyEmail}
-                >
-                  {copied ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
-                  <span>{copied ? t.contact.copiedCta : t.contact.emailValue}</span>
-                </button>
-              </div>
-
-              <ul className="contact-socials">
-                {socialLinks.map(({ id, label, hint, href, Icon }) => (
-                  <li key={id}>
-                    <a href={href} target="_blank" rel="noopener noreferrer">
-                      <span className="social-left">
-                        <Icon aria-hidden="true" />
-                        <span>{label}</span>
-                      </span>
-                      <span className="social-hint">{hint} ↗</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          {renderContact("contact-band", "contact")}
         </section>
       </main>
 
