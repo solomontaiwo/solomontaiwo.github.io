@@ -13,7 +13,7 @@ export const translations = {
       more: "Impostazioni",
       language: "Lingua",
       theme: "Tema",
-      themeSystem: "Auto",
+      themeSystem: "Sistema",
       themeLight: "Chiaro",
       themeDark: "Scuro",
       quickActions: "Azioni rapide",
@@ -23,8 +23,7 @@ export const translations = {
       headline: ["Architetture solide.", "Prodotti curati."],
       name: "Solomon Taiwo",
       role: "Software Engineer · Full Stack",
-      description:
-        "Progetto e sviluppo applicazioni complete: microservizi e API in Java e Spring Boot, interfacce moderne in React, Angular e TypeScript, fino al rilascio su cloud.",
+      description: "Sviluppo applicazioni web, dalle API in Java alle interfacce in React e Angular, fino al rilascio sul cloud.",
       primaryCta: "Esplora i progetti",
       copyEmail: "Copia email",
       emailCopied: "Email copiata",
@@ -50,6 +49,8 @@ export const translations = {
       ],
     },
     projects: {
+      allTech: "Tutte le tecnologie",
+      choose: "Scegli un progetto",
       eyebrow: "Progetti",
       title: "Progetti selezionati",
       viewProject: "Apri progetto",
@@ -85,6 +86,7 @@ export const translations = {
       },
       items: {
         goNoGo: {
+          brief: "Progetta un satellite e portalo in orbita insieme ad altri tre giocatori.",
           title: "Go-No-Go",
           subtitle: "3D · Co-op",
           description:
@@ -97,6 +99,7 @@ export const translations = {
             "Missioni cooperative fino a 4 partecipanti con simulazione completa dal payload alla finestra di lancio.",
         },
         ducat: {
+          brief: "Registra le spese anche offline e controlla quanto resta del budget.",
           title: "Ducat",
           subtitle: "Web · iOS · macOS · Windows",
           description:
@@ -109,6 +112,7 @@ export const translations = {
             "Web app live, installer macOS e Windows con aggiornamenti automatici, app iPhone e iPad in beta su TestFlight. Dieci lingue.",
         },
         seenary: {
+          brief: "Tieni il segno tra film, serie TV e anime, episodio dopo episodio.",
           title: "Seenary",
           subtitle: "Full Stack · Java & AWS",
           description:
@@ -121,6 +125,7 @@ export const translations = {
             "Esperienza fluida tra catalogo, tracking episodi e recensioni in un'unica piattaforma coerente.",
         },
         eventfinder: {
+          brief: "Trova eventi per città e data, senza duplicati tra le fonti.",
           title: "EventFinder",
           subtitle: "Next.js · Azure",
           description:
@@ -133,6 +138,7 @@ export const translations = {
             "Risultati puliti filtrabili per città verificata e intervallo di date su un'interfaccia reattiva.",
         },
         isHormuzOpen: {
+          brief: "Verifica se lo Stretto di Hormuz è aperto e consulta la fonte.",
           title: "Is Hormuz Open",
           subtitle: "Edge · Cloudflare Workers",
           description:
@@ -145,6 +151,7 @@ export const translations = {
             "Latenza minima a livello globale e interfaccia ridotta all'essenziale.",
         },
         exobabel: {
+          brief: "Esplora i dati astronomici e identifica candidati esopianeti con il machine learning.",
           title: "Exobabel",
           subtitle: "AI & ML",
           description:
@@ -157,6 +164,8 @@ export const translations = {
             "Prototipo end-to-end con visualizzazione chiara dei candidati esopianeti.",
         },
         securityQuiz: {
+          shortTitle: "Quiz sicurezza",
+          brief: "Preparati con 73 domande commentate in cinque lingue, anche offline.",
           title: "Quiz Sicurezza dei Sistemi Informativi",
           subtitle: "PWA · Offline-first",
           description:
@@ -224,12 +233,6 @@ export const translations = {
           detail: "Università degli Studi di Ferrara",
         },
       ],
-      languagesTitle: "Lingue",
-      languages: [
-        { name: "Italiano", level: "Madrelingua" },
-        { name: "Inglese", level: "C1 / C2" },
-        { name: "Francese", level: "B1 / B2" },
-      ],
     },
     contact: {
       eyebrow: "Contatti",
@@ -280,18 +283,17 @@ export const translations = {
       more: "Settings",
       language: "Language",
       theme: "Theme",
-      themeSystem: "Auto",
+      themeSystem: "System",
       themeLight: "Light",
       themeDark: "Dark",
       quickActions: "Quick actions",
     },
     hero: {
-      badge: "Available for collaborations",
+      badge: "Available for work",
       headline: ["Solid architectures.", "Polished products."],
       name: "Solomon Taiwo",
       role: "Software Engineer · Full Stack",
-      description:
-        "I design and build complete applications: microservices and APIs in Java and Spring Boot, modern interfaces in React, Angular, and TypeScript, through to cloud delivery.",
+      description: "I build web applications, from Java APIs and React or Angular interfaces to cloud deployment.",
       primaryCta: "Explore projects",
       copyEmail: "Copy email",
       emailCopied: "Email copied",
@@ -317,6 +319,8 @@ export const translations = {
       ],
     },
     projects: {
+      allTech: "All technologies",
+      choose: "Choose a project",
       eyebrow: "Projects",
       title: "Selected projects",
       viewProject: "Open project",
@@ -352,6 +356,7 @@ export const translations = {
       },
       items: {
         goNoGo: {
+          brief: "Design a satellite and launch it with up to three other players.",
           title: "Go-No-Go",
           subtitle: "3D · Co-op",
           description:
@@ -364,6 +369,7 @@ export const translations = {
             "Cooperative missions for up to 4 players simulating every phase from payload selection to launch window.",
         },
         ducat: {
+          brief: "Track expenses offline and check your remaining budget.",
           title: "Ducat",
           subtitle: "Web · iOS · macOS · Windows",
           description:
@@ -376,6 +382,7 @@ export const translations = {
             "Live web app, macOS and Windows installers with auto-updates, iPhone and iPad app in TestFlight beta. Ten languages.",
         },
         seenary: {
+          brief: "Keep track of films, TV series and anime, episode by episode.",
           title: "Seenary",
           subtitle: "Full Stack · Java & AWS",
           description:
@@ -388,6 +395,7 @@ export const translations = {
             "Cohesive end-to-end product unifying catalog discovery, tracking, and reviews.",
         },
         eventfinder: {
+          brief: "Find events by city and date without duplicate listings.",
           title: "EventFinder",
           subtitle: "Next.js · Azure",
           description:
@@ -400,6 +408,7 @@ export const translations = {
             "Clean, reliable search results filterable by verified city and date range.",
         },
         isHormuzOpen: {
+          brief: "Check whether the Strait of Hormuz is open and consult the source.",
           title: "Is Hormuz Open",
           subtitle: "Edge · Cloudflare Workers",
           description:
@@ -412,6 +421,7 @@ export const translations = {
             "Global low-latency delivery paired with an intentionally stripped-back interface.",
         },
         exobabel: {
+          brief: "Explore astronomical data and identify exoplanet candidates with machine learning.",
           title: "Exobabel",
           subtitle: "AI & ML",
           description:
@@ -424,6 +434,8 @@ export const translations = {
             "End-to-end prototype presenting complex exoplanet candidates clearly.",
         },
         securityQuiz: {
+          shortTitle: "Security quiz",
+          brief: "Practise with 73 questions and explanations in five languages, even offline.",
           title: "Information Systems Security Quiz",
           subtitle: "PWA · Offline-first",
           description:
@@ -490,12 +502,6 @@ export const translations = {
           degree: "Bachelor's Degree in Computer Science",
           detail: "University of Ferrara",
         },
-      ],
-      languagesTitle: "Languages",
-      languages: [
-        { name: "Italian", level: "Native" },
-        { name: "English", level: "C1 / C2" },
-        { name: "French", level: "B1 / B2" },
       ],
     },
     contact: {
