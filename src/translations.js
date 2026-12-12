@@ -74,7 +74,7 @@ export const translations = {
       emptyState: "Nessun progetto corrisponde al filtro selezionato.",
       resetFilters: "Mostra tutti i progetti",
       filters: {
-        all: "In evidenza",
+        all: "Tutti",
         frontend: "React / Next.js",
         backend: "Java / Node / DB",
         cloud: "Cloud & Edge",
@@ -99,6 +99,7 @@ export const translations = {
             "Missioni cooperative fino a 4 partecipanti con simulazione completa dal payload alla finestra di lancio.",
         },
         ducat: {
+          desktopBrief: "Spese e budget su web, mobile e desktop.",
           brief: "Registra le spese anche offline e controlla quanto resta del budget.",
           title: "Ducat",
           subtitle: "Web · iOS · macOS · Windows",
@@ -112,6 +113,7 @@ export const translations = {
             "Web app live, installer macOS e Windows con aggiornamenti automatici, app iPhone e iPad in beta su TestFlight. Dieci lingue.",
         },
         seenary: {
+          desktopBrief: "Film, serie e anime in un unico diario.",
           brief: "Tieni il segno tra film, serie TV e anime, episodio dopo episodio.",
           title: "Seenary",
           subtitle: "Full Stack · Java & AWS",
@@ -180,6 +182,7 @@ export const translations = {
       },
     },
     skills: {
+      more: "Altre tecnologie",
       eyebrow: "Competenze",
       title: "Stack tecnologico",
       subtitle: "Le tecnologie su cui lavoro ogni giorno, organizzate per area. Quelle con numero filtrano direttamente i progetti sopra.",
@@ -344,7 +347,7 @@ export const translations = {
       emptyState: "No projects match the selected filter.",
       resetFilters: "Show all projects",
       filters: {
-        all: "Featured",
+        all: "All",
         frontend: "React / Next.js",
         backend: "Java / Node / DB",
         cloud: "Cloud & Edge",
@@ -369,6 +372,7 @@ export const translations = {
             "Cooperative missions for up to 4 players simulating every phase from payload selection to launch window.",
         },
         ducat: {
+          desktopBrief: "Expenses and budgets across devices.",
           brief: "Track expenses offline and check your remaining budget.",
           title: "Ducat",
           subtitle: "Web · iOS · macOS · Windows",
@@ -382,6 +386,7 @@ export const translations = {
             "Live web app, macOS and Windows installers with auto-updates, iPhone and iPad app in TestFlight beta. Ten languages.",
         },
         seenary: {
+          desktopBrief: "Track films, series and anime in one place.",
           brief: "Keep track of films, TV series and anime, episode by episode.",
           title: "Seenary",
           subtitle: "Full Stack · Java & AWS",
@@ -450,6 +455,7 @@ export const translations = {
       },
     },
     skills: {
+      more: "More technologies",
       eyebrow: "Skills",
       title: "Technical stack",
       subtitle: "Technologies I work with across the stack. Items showing a count filter the matching projects above.",

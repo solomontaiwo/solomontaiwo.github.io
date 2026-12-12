@@ -18,7 +18,9 @@ const fs = require("node:fs");
       [2560, 1440],
       [1920, 1080],
       [1440, 960],
+      [1280, 720],
       [1024, 960],
+      [1023, 768],
       [871, 547],
       [768, 960],
       [669, 951],
@@ -66,58 +68,105 @@ const fs = require("node:fs");
       assert.doesNotMatch(await page.locator("#about").innerText(), /Lingue|Madrelingua/i);
       assert.match(await page.locator("#about").innerText(), /Politecnico di Torino/);
       assert.match(await page.locator("#about").innerText(), /Ferrara/);
-      const project = page.locator(".stage h3");
-      const choices = page.locator(".choices button");
-      assert.equal(await choices.count(), 7);
-      assert.equal(await project.textContent(), "Go-No-Go");
       if (await page.locator(".menu").isVisible()) await page.locator(".menu").tap();
       await page.locator('nav a[href="#about"]').tap();
       assert.equal(new URL(page.url()).hash, "#about");
-      await page.locator(".architecture summary").click();
-      assert.equal(await page.locator(".info").isVisible(), true);
-      for (let i = 0; i < 7; i++) {
-        await choices.nth(i).click();
-        assert.equal(await choices.nth(i).getAttribute("aria-pressed"), "true");
-        await page.locator(".stage img").evaluate((img) => img.decode());
-        assert.equal(await page.locator(".stage a").getAttribute("target"), "_blank");
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-      }
-      await page.locator(".controls button").last().click();
-      assert.equal(await project.textContent(), "Go-No-Go");
-      if ([390, 669, 871].includes(width)) {
-        const session = await page.context().newCDPSession(page);
-        await page.locator(".stage").scrollIntoViewIfNeeded();
-        const { x, y, width: w } = await page.locator(".stage").boundingBox();
-        for (const [type, offset] of [
-          ["touchStart", 0],
-          ["touchMove", 50],
-          ["touchMove", 100],
-          ["touchEnd", 0],
-        ]) {
-          await session.send("Input.dispatchTouchEvent", {
-            type,
-            touchPoints: type === "touchEnd" ? [] : [{ x: x + w / 2 - offset, y: y + 45 }],
-          });
+      const desktop = width >= 1024;
+      if (desktop) {
+        const cards = page.locator(".project-card");
+        const dialog = page.locator(".project-dialog");
+        assert.equal(await cards.count(), 7);
+        assert.equal(await page.locator(".stage").count(), 0);
+        const lead = await page.locator(".feature").boundingBox();
+        const side = await page.locator(".side").first().boundingBox();
+        assert.ok(lead.width > side.width && lead.x + lead.width < side.x);
+        assert.ok(lead.y + lead.height <= height);
+        assert.equal(await page.locator(".skill-column").count(), 4);
+        const columns = await page
+          .locator(".skill-column")
+          .evaluateAll((nodes) => nodes.map((n) => n.offsetTop));
+        assert.equal(new Set(columns).size, 1);
+        for (let i = 0; i < 7; i++) {
+          const card = cards.nth(i);
+          await card.click();
+          await dialog.waitFor();
+          assert.equal(
+            await dialog.locator("h2").textContent(),
+            (await card.getAttribute("aria-label")).split(" — ")[0],
+          );
+          assert.equal(await dialog.locator("a").getAttribute("target"), "_blank");
+          await dialog.locator("img").evaluate((img) => img.decode());
+          if (i === 0) await dialog.locator(".close").click();
+          else await page.keyboard.press("Escape");
+          await dialog.waitFor({ state: "detached" });
+          assert.equal(await card.evaluate((node) => node === document.activeElement), true);
         }
-        assert.equal(await project.textContent(), "Ducat");
+        await page.locator(".tech-filters button", { hasText: "React" }).click();
+        assert.equal(await cards.count(), 2);
+        await page.locator(".tags button", { hasText: "AWS" }).click();
+        assert.equal(await cards.count(), 1);
+        assert.equal(await cards.locator("strong").innerText(), "Seenary");
+        await page.locator(".tech-filters button", { hasText: "Tutti" }).click();
+        assert.equal(await cards.count(), 7);
+        await page.locator("#skills summary").first().click();
+        await page.locator(".tags button", { hasText: "Python" }).first().click();
+        assert.equal(await cards.locator("strong").innerText(), "Exobabel");
+      } else {
+        const project = page.locator(".stage h3");
+        const choices = page.locator(".choices button");
+        assert.equal(await choices.count(), 7);
+        assert.equal(await project.textContent(), "Go-No-Go");
+        await page.locator(".architecture summary").click();
+        assert.equal(await page.locator(".info").isVisible(), true);
+        for (let i = 0; i < 7; i++) {
+          await choices.nth(i).click();
+          assert.equal(await choices.nth(i).getAttribute("aria-pressed"), "true");
+          await page.locator(".stage img").evaluate((img) => img.decode());
+          assert.equal(await page.locator(".stage a").getAttribute("target"), "_blank");
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        }
+        await page.locator(".controls button").last().click();
+        assert.equal(await project.textContent(), "Go-No-Go");
+        if ([390, 669, 871].includes(width)) {
+          const session = await page.context().newCDPSession(page);
+          await page.locator(".stage").scrollIntoViewIfNeeded();
+          const { x, y, width: w } = await page.locator(".stage").boundingBox();
+          for (const [type, offset] of [
+            ["touchStart", 0],
+            ["touchMove", 50],
+            ["touchMove", 100],
+            ["touchEnd", 0],
+          ]) {
+            await session.send("Input.dispatchTouchEvent", {
+              type,
+              touchPoints: type === "touchEnd" ? [] : [{ x: x + w / 2 - offset, y: y + 45 }],
+            });
+          }
+          assert.equal(await project.textContent(), "Ducat");
+        }
+        await page.locator(".architecture summary").click();
+        await page.locator("#skills summary").last().click();
+        await page.locator(".tags button", { hasText: "AWS" }).click();
+        assert.equal(await choices.count(), 1);
+        assert.equal(await project.textContent(), "Seenary");
+        const filter = page.locator(".filters select").first();
+        await filter.selectOption("Spring Boot");
+        assert.equal(await project.textContent(), "Seenary");
+        await filter.selectOption("");
+        assert.equal(await choices.count(), 7);
       }
-      await page.locator(".architecture summary").click();
-      await page.locator("#skills summary").last().click();
-      await page.locator(".tags button", { hasText: "AWS" }).click();
-      assert.equal(await choices.count(), 1);
-      assert.equal(await project.textContent(), "Seenary");
-      const filter = page.locator(".filters select").first();
-      await filter.selectOption("Spring Boot");
-      assert.equal(await project.textContent(), "Seenary");
-      await filter.selectOption("");
-      assert.equal(await choices.count(), 7);
       await page.locator(".copy-btn").click();
       await page.getByText("Indirizzo copiato", { exact: true }).waitFor();
       await page.locator(".cmd-trigger").click();
       await page.locator(".cmd-input").fill("Go-No-Go");
       await page.keyboard.press("Enter");
       await page.locator(".cmd-dialog").waitFor({ state: "detached" });
-      assert.equal(await project.textContent(), "Go-No-Go");
+      if (desktop) {
+        await page.locator(".project-dialog").waitFor();
+        assert.equal(await page.locator(".project-dialog h2").textContent(), "Go-No-Go");
+        await page.keyboard.press("Escape");
+        await page.locator(".project-dialog").waitFor({ state: "detached" });
+      } else assert.equal(await page.locator(".stage h3").textContent(), "Go-No-Go");
       await page.emulateMedia({ colorScheme: "dark" });
       await page.locator("html[data-theme=dark]").waitFor();
       await page.emulateMedia({ colorScheme: "light" });

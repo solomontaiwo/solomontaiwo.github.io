@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FaDesktop, FaMoon, FaSearch, FaSun } from "react-icons/fa";
+import { FiCode, FiLayout, FiDatabase, FiCloud } from "react-icons/fi";
 import { useLanguage } from "./LanguageContext";
 import { translations } from "./translations";
 import "./App.css";
@@ -288,6 +289,100 @@ function projectImage(project, width) {
   return project.image.replace(/\.webp$/, "-" + width + ".webp");
 }
 
+const desktopQuery = window.matchMedia("(min-width: 1024px)");
+const desktopFilters = ["", "React", "Next.js", "Java", "TypeScript", "Cloudflare", "Python"];
+
+function ProjectDialog({ project, t, close }) {
+  const ref = useRef(null);
+  const item = t.projects.items[project.id];
+  useEffect(() => {
+    ref.current.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="project-dialog"
+      aria-labelledby="project-title"
+      onClose={close}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) ref.current.close();
+      }}
+    >
+      <div>
+        <button className="close" aria-label={t.projects.close} onClick={() => ref.current.close()}>
+          ×
+        </button>
+        <img src={project.image} alt="" />
+        <div className="dialog-body">
+          <h2 id="project-title">{item.title}</h2>
+          <p>{project.tech.join(" · ")}</p>
+          {Object.entries(t.projects.archLabels).map(([key, label]) => (
+            <div key={key}>
+              <small>{label}</small>
+              <p>{item[key]}</p>
+            </div>
+          ))}
+          <a className="pill" href={project.link} target="_blank" rel="noopener noreferrer">
+            {t.projects.viewProject} ↗
+          </a>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function DesktopProjects({ t, skill, filter, open }) {
+  const projects = matching(skill);
+  const options = desktopFilters.includes(skill) ? desktopFilters : [...desktopFilters, skill];
+  return (
+    <section id="projects" tabIndex={-1}>
+      <div className="row">
+        <h2>
+          {t.nav.projects}
+          <sup>{String(projects.length).padStart(2, "0")}</sup>
+        </h2>
+        <div className="tech-filters" role="group" aria-label={t.skills.activeFilterPrefix}>
+          {options.map((k) => (
+            <button key={k} aria-pressed={skill === k} onClick={() => filter(k)}>
+              {k || t.projects.filters.all}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={"project-grid" + (skill ? " filtered" : "")}>
+        {projects.map((p, i) => {
+          const text = t.projects.items[p.id];
+          const kind = skill ? "compact" : p.featured ? "feature" : i < 3 ? "side" : "compact";
+          return (
+            <button
+              className={"project-card " + kind}
+              key={p.id}
+              onClick={() => open(p)}
+              aria-label={text.title + " — " + t.projects.detailsCta}
+            >
+              <span className="visual">
+                <img
+                  src={kind === "feature" ? p.image : projectImage(p, 720)}
+                  alt=""
+                  loading={kind === "compact" ? "lazy" : "eager"}
+                />
+              </span>
+              <span className="card-text">
+                <small>{p.tech.slice(0, kind === "side" ? 2 : 3).join(" / ")}</small>
+                <strong>{text.shortTitle || text.title}</strong>
+                {kind !== "compact" && <span className="brief">{text.desktopBrief || text.brief}</span>}
+              </span>
+              <span className="arrow" aria-hidden="true">
+                ↗
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Projects({ t, skill, filter, selected, select }) {
   const projects = matching(skill);
   const project = projects.find((p) => p.id === selected) || projects[0];
@@ -417,35 +512,57 @@ function Projects({ t, skill, filter, selected, select }) {
   );
 }
 
-function Skills({ t, filter }) {
+const skillIcons = { backend: FiCode, frontend: FiLayout, dataAi: FiDatabase, cloud: FiCloud };
+function Skills({ t, filter, desktop }) {
+  function tags(names) {
+    return (
+      <div className="tags">
+        {names.map((k) => {
+          const count = matching(k).length;
+          return count ? (
+            <button key={k} onClick={() => filter(k)}>
+              {k}
+              {!desktop && " (" + count + ")"} ↗
+            </button>
+          ) : (
+            <span key={k}>{k}</span>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <section id="skills" tabIndex={-1}>
       <h2>{t.skills.title}</h2>
-      <p>{t.skills.subtitle}</p>
-      {t.skills.groups.map((group, i) => (
-        <details key={group.id}>
-          <summary>
-            <small>0{i + 1}</small>
-            <span>
-              {group.title}
-              <b>{group.core.join(" · ")}</b>
-            </span>
-          </summary>
-          <p>{group.summary}</p>
-          <div className="tags">
-            {[...group.core, ...group.secondary].map((k) => {
-              const count = matching(k).length;
-              return count ? (
-                <button key={k} onClick={() => filter(k)}>
-                  {k} ({count}) ↗
-                </button>
-              ) : (
-                <span key={k}>{k}</span>
-              );
-            })}
-          </div>
-        </details>
-      ))}
+      {!desktop && <p>{t.skills.subtitle}</p>}
+      {t.skills.groups.map((group, i) => {
+        const Icon = skillIcons[group.id];
+        if (desktop)
+          return (
+            <div className="skill-column" key={group.id}>
+              <Icon aria-hidden="true" />
+              <h3>{group.title}</h3>
+              {tags(group.core)}
+              <details>
+                <summary>{t.skills.more}</summary>
+                {tags(group.secondary)}
+              </details>
+            </div>
+          );
+        return (
+          <details key={group.id}>
+            <summary>
+              <small>0{i + 1}</small>
+              <span>
+                {group.title}
+                <b>{group.core.join(" · ")}</b>
+              </span>
+            </summary>
+            <p>{group.summary}</p>
+            {tags([...group.core, ...group.secondary])}
+          </details>
+        );
+      })}
     </section>
   );
 }
@@ -465,6 +582,20 @@ export default function App() {
     } catch {}
     return "system";
   });
+  const [desktop, setDesktop] = useState(desktopQuery.matches);
+  const [detail, setDetail] = useState(null);
+  useEffect(() => {
+    function resize() {
+      setDesktop(desktopQuery.matches);
+      if (!desktopQuery.matches) setDetail(null);
+    }
+    desktopQuery.addEventListener("change", resize);
+    return () => desktopQuery.removeEventListener("change", resize);
+  }, []);
+  function openProject(project) {
+    select(project.id);
+    if (desktop) setDetail(project);
+  }
   const [selected, select] = useState(projectCatalog[0].id);
   const [skill, setSkill] = useState("");
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -486,7 +617,11 @@ export default function App() {
   }, [theme]);
   useEffect(() => {
     function shortcut(e) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (
+        !document.querySelector("dialog[open]") &&
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k"
+      ) {
         e.preventDefault();
         setCmdOpen((v) => !v);
       }
@@ -540,7 +675,7 @@ export default function App() {
       group: t.command.groups.projects,
       run: () => {
         setSkill("");
-        select(p.id);
+        openProject(p);
         go("projects");
       },
     })),
@@ -564,8 +699,14 @@ export default function App() {
             {t.hero.primaryCta}　↓
           </a>
         </div>
-        <Projects {...{ t, skill, filter, selected, select }} />
+        {desktop ? (
+          <DesktopProjects {...{ t, skill, filter }} open={openProject} />
+        ) : (
+          <Projects {...{ t, skill, filter, selected, select }} />
+        )}
+        {detail && <ProjectDialog project={detail} t={t} close={() => setDetail(null)} />}
         <Skills
+          desktop={desktop}
           t={t}
           filter={(k) => {
             filter(k);
