@@ -182,7 +182,7 @@ export const translations = {
       education: [
         {
           degree: "Laurea Magistrale in Ingegneria Informatica",
-          detail: "Artificial Intelligence & Data Analytics · Politecnico di Torino",
+          detail: "Artificial Intelligence & Data Analytics · Polytechnic University of Turin",
         },
         {
           degree: "Laurea in Informatica",
@@ -408,7 +408,7 @@ export const translations = {
       education: [
         {
           degree: "Master's Degree in Computer Engineering",
-          detail: "Artificial Intelligence & Data Analytics · Politecnico di Torino",
+          detail: "Artificial Intelligence & Data Analytics · Polytechnic University of Turin",
         },
         {
           degree: "Bachelor's Degree in Computer Science",

@@ -66,7 +66,7 @@ const fs = require("node:fs");
       assert.equal(await page.locator("#skills details").count(), 4);
       assert.equal(await page.locator(".education strong").count(), 2);
       assert.doesNotMatch(await page.locator("#about").innerText(), /Lingue|Madrelingua/i);
-      assert.match(await page.locator("#about").innerText(), /Politecnico di Torino/);
+      assert.match(await page.locator("#about").innerText(), /Polytechnic University of Turin/);
       assert.match(await page.locator("#about").innerText(), /Ferrara/);
       if (await page.locator(".menu").isVisible()) await page.locator(".menu").tap();
       await page.locator('nav a[href="#about"]').tap();
