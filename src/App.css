@@ -312,6 +312,29 @@ section > p {
 .stage small {
   max-width: 49cqw;
 }
+@container (min-width:601px) {
+  .stage.dark:after,
+  [data-theme="dark"] .stage.dark:after {
+    background: linear-gradient(90deg, #0d130e 0, #0d130ef2 24%, #0d130ea0 34%, transparent 42%);
+  }
+  .stage.dark img {
+    object-position: right center;
+  }
+  .stage.dark h3,
+  .stage.dark p {
+    color: white;
+  }
+  .stage.dark p {
+    max-width: min(27cqw, 280px);
+  }
+  .stage.dark small {
+    color: #9dbaff;
+  }
+  .stage.dark .pill {
+    color: #081128;
+    background: #f4f7ff;
+  }
+}
 h3 {
   max-width: 65%;
   font-size: clamp(40px, 6cqw, 78px);
@@ -899,26 +922,17 @@ footer {
     font-size: max(16px, 1.4cqw);
     border: none;
   }
-  .feature.light {
-    color: #1c1a15;
-    background: #efe8dc;
+  .feature.dark {
+    background: #0d130e;
   }
-  .feature.light .visual img {
+  .feature.dark .visual img {
     object-position: right center;
   }
-  .feature.light:after {
-    background: linear-gradient(90deg, #efe8dcf2 0, #efe8dcc4 28%, transparent 46%);
+  .feature.dark:after {
+    background: linear-gradient(90deg, #0d130ef2 0, #0d130ec0 24%, transparent 40%);
   }
-  .feature.light .brief {
-    color: #3a362d;
+  .feature.dark .brief {
     max-width: 15.5cqw;
-  }
-  .feature.light small {
-    color: var(--blue);
-  }
-  .feature.light .arrow {
-    color: white;
-    background: #1c1a15;
   }
   .side {
     grid-column: span 5;

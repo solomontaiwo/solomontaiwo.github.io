@@ -11,7 +11,8 @@ const projectCatalog = [
     sortDate: "2026-12-17",
     image: "/images/projects/miralia/miralia.webp",
     featureImage: "/images/projects/miralia/miralia-feature.webp",
-    light: true,
+    dark: true,
+    tagCount: 2,
     link: "https://miralia-5p6.pages.dev/",
     hostLabel: "pages.dev",
     tech: ["React Native", "Expo", "TypeScript", "Supabase", "Cloudflare", "CI/CD"],
@@ -368,7 +369,7 @@ function DesktopProjects({ t, skill, filter, open }) {
           const kind = skill ? "compact" : p.featured ? "feature" : i < 3 ? "side" : "compact";
           return (
             <button
-              className={"project-card " + kind + (kind === "feature" && p.light ? " light" : "")}
+              className={"project-card " + kind + (kind === "feature" && p.dark ? " dark" : "")}
               key={p.id}
               onClick={() => open(p)}
               aria-label={text.title + " — " + t.projects.detailsCta}
@@ -387,7 +388,7 @@ function DesktopProjects({ t, skill, filter, open }) {
                 />
               </span>
               <span className="card-text">
-                <small>{p.tech.slice(0, kind === "side" || (kind === "feature" && p.light) ? 2 : 3).join(" / ")}</small>
+                <small>{p.tech.slice(0, p.tagCount || (kind === "side" ? 2 : 3)).join(" / ")}</small>
                 <strong>{text.shortTitle || text.title}</strong>
                 {kind !== "compact" && <span className="brief">{text.desktopBrief || text.brief}</span>}
               </span>
@@ -432,6 +433,25 @@ function Projects({ t, skill, filter, selected, select }) {
     start.current = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
   }
+  const image = (
+    <img
+      src={project.image}
+      srcSet={
+        project.image.endsWith(".webp")
+          ? projectImage(project, 720) +
+            " 720w, " +
+            project.image +
+            " " +
+            (project.id === "ducat" ? 1600 : 1440) +
+            "w"
+          : undefined
+      }
+      sizes="(max-width:1280px) 90vw,1152px"
+      alt=""
+      draggable={false}
+      fetchPriority="high"
+    />
+  );
   return (
     <section id="projects" tabIndex={-1}>
       <div className="row">
@@ -449,31 +469,21 @@ function Projects({ t, skill, filter, selected, select }) {
         </div>
       </div>
       <div
-        className="stage"
+        className={"stage" + (project.dark ? " dark" : "")}
         aria-live="polite"
         onPointerDown={beginSwipe}
         onPointerCancel={() => (start.current = null)}
         onPointerUp={endSwipe}
       >
-        <img
-          key={project.id}
-          src={project.image}
-          srcSet={
-            project.image.endsWith(".webp")
-              ? projectImage(project, 720) +
-                " 720w, " +
-                project.image +
-                " " +
-                (project.id === "ducat" ? 1600 : 1440) +
-                "w"
-              : undefined
-          }
-          sizes="(max-width:1280px) 90vw,1152px"
-          alt=""
-          draggable={false}
-          fetchPriority="high"
-        />
-        <small>{project.tech.slice(0, 3).join(" / ")}</small>
+        {project.featureImage ? (
+          <picture key={project.id}>
+            <source media="(min-width: 601px)" srcSet={project.featureImage} />
+            {image}
+          </picture>
+        ) : (
+          <React.Fragment key={project.id}>{image}</React.Fragment>
+        )}
+        <small>{project.tech.slice(0, project.tagCount || 3).join(" / ")}</small>
         <h3 className={item.title.length > 12 ? "long" : ""}>{item.title}</h3>
         <p>{item.brief}</p>
         <a className="pill" href={project.link} target="_blank" rel="noopener noreferrer">
