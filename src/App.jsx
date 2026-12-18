@@ -353,7 +353,7 @@ function projectImage(project, width) {
 const desktopQuery = window.matchMedia("(min-width: 1024px)");
 
 const lowEnd = () => navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
-const canMorph = () => !!document.startViewTransition && !reducedMotion() && !lowEnd();
+const canMorph = () => !reducedMotion() && !lowEnd();
 const dialogSizes = "(max-width: 760px) 90vw, 720px";
 function imageProps(project, sizes) {
   return {
@@ -364,7 +364,41 @@ function imageProps(project, sizes) {
     sizes,
   };
 }
-const unname = (...nodes) => nodes.forEach((node) => node && (node.style.viewTransitionName = ""));
+
+/* The sheet grows out of its card (and shrinks back into it): the real sheet is clipped to the card's box
+   and scaled to its width, so nothing is cross-faded or stretched and the text never distorts. */
+const grow = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+function cardShape(sheet, card) {
+  if (!card) return null;
+  const to = sheet.getBoundingClientRect();
+  const from = card.getBoundingClientRect();
+  if (!to.width || from.width < 40 || from.bottom < 0 || from.top > innerHeight) return null;
+  const scale = from.width / to.width;
+  const radius = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 16;
+  return {
+    transform: "translate(" + (from.left - to.left) + "px," + (from.top - to.top) + "px) scale(" + scale + ")",
+    clipPath:
+      "inset(0px 0px " + Math.max(0, to.height - from.height / scale) + "px 0px round " + radius / scale + "px)",
+  };
+}
+function playSheet(dialog, card, closing) {
+  const sheet = dialog.querySelector(".sheet");
+  const scrim = dialog.querySelector(".scrim");
+  const start = cardShape(sheet, card);
+  const open = { transform: "none", clipPath: "inset(-80px round 18px)" };
+  const time = closing ? 320 : 520;
+  const fill = closing ? "both" : "backwards";
+  const fade = (node, from, to, options) => node.animate([{ opacity: from }, { opacity: to }], { fill, ...options });
+  if (!start) {
+    const out = [fade(sheet, closing ? 1 : 0, closing ? 0 : 1, { duration: 200 }), fade(scrim, closing ? 1 : 0, closing ? 0 : 1, { duration: 200 })];
+    return out[0].finished;
+  }
+  const frames = closing ? [open, start] : [start, open];
+  const moving = sheet.animate(frames, { duration: time, easing: closing ? "cubic-bezier(0.5, 0, 0.75, 0.2)" : grow, fill });
+  fade(sheet, closing ? 1 : 0, closing ? 0 : 1, closing ? { duration: 120, delay: time - 120 } : { duration: 100 });
+  fade(scrim, closing ? 1 : 0, closing ? 0 : 1, { duration: time * 0.8, delay: closing ? time * 0.2 : 0 });
+  return moving.finished;
+}
 
 /* One tappable bar that invites people to open the live project. */
 function LinkBar({ project, item }) {
@@ -383,31 +417,25 @@ function ProjectDialog({ detail, t, close }) {
   const { project, morph, placeholder } = detail;
   const ref = useRef(null);
   const item = t.projects.items[project.id];
+  const card = () => document.querySelector('.project-card[data-id="' + project.id + '"]');
   useLayoutEffect(() => {
-    ref.current.showModal();
+    const dialog = ref.current;
+    dialog.showModal();
+    const image = dialog.querySelector(".media img");
+    if (image.complete) image.classList.add("ready");
+    if (morph) playSheet(dialog, card(), false);
   }, []);
-  /* The card grows into the sheet and the sheet shrinks back into its card. */
+  /* The sheet shrinks back into its card. */
   function requestClose() {
     const dialog = ref.current;
-    if (!dialog.open || dialog.classList.contains("leaving")) return;
+    if (!dialog.open || dialog.dataset.closing) return;
+    dialog.dataset.closing = "1";
     if (!morph) {
       dialog.classList.add("leaving");
       setTimeout(() => dialog.close(), reducedMotion() ? 0 : 180);
       return;
     }
-    const sheet = dialog.querySelector(".sheet");
-    const scrim = dialog.querySelector(".scrim");
-    const card = document.querySelector('.project-card[data-id="' + project.id + '"]');
-    viewTransition("dialog", () => dialog.close(), {
-      prepare: () => {
-        sheet.style.viewTransitionName = "project";
-        scrim.style.viewTransitionName = "scrim";
-      },
-      after: () => {
-        if (card) card.style.viewTransitionName = "project";
-      },
-      cleanup: () => unname(sheet, scrim, card),
-    });
+    playSheet(dialog, card(), true).then(() => dialog.close(), () => dialog.close());
   }
   return (
     <dialog
@@ -429,7 +457,7 @@ function ProjectDialog({ detail, t, close }) {
           ×
         </button>
         <div className="media" style={placeholder ? { backgroundImage: "url(" + placeholder + ")" } : undefined}>
-          <img {...imageProps(project, dialogSizes)} alt="" />
+          <img {...imageProps(project, dialogSizes)} alt="" onLoad={(e) => e.currentTarget.classList.add("ready")} />
         </div>
         <div className="dialog-body">
           <small>{t.projects.kindOne[project.kind]}</small>
@@ -829,27 +857,7 @@ export default function App() {
   function openProject(project, card) {
     select(project.id);
     if (!desktop) return;
-    const morph = !!card && canMorph();
-    const placeholder = card?.querySelector("img")?.currentSrc;
-    if (!morph) {
-      setDetail({ project, morph, placeholder });
-      return;
-    }
-    const sheet = () => document.querySelector(".project-dialog .sheet");
-    const scrim = () => document.querySelector(".project-dialog .scrim");
-    viewTransition("dialog", () => setDetail({ project, morph, placeholder }), {
-      prepare: () => {
-        card.style.viewTransitionName = "project";
-      },
-      after: async () => {
-        unname(card);
-        sheet().style.viewTransitionName = "project";
-        scrim().style.viewTransitionName = "scrim";
-        /* Never reveal an empty picture: wait briefly for it to be decoded. */
-        await Promise.race([sheet().querySelector("img").decode().catch(() => {}), new Promise((done) => setTimeout(done, 250))]);
-      },
-      cleanup: () => unname(card, sheet(), scrim()),
-    });
+    setDetail({ project, morph: !!card && canMorph(), placeholder: card?.querySelector("img")?.currentSrc });
   }
   const [selected, select] = useState(projectCatalog[0].id);
   const [skill, setSkill] = useState("");
