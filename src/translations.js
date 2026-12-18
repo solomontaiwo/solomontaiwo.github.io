@@ -49,149 +49,88 @@ export const translations = {
       ],
     },
     projects: {
-      allTech: "Tutte le tecnologie",
-      choose: "Scegli un progetto",
-      eyebrow: "Progetti",
-      title: "Progetti selezionati",
-      viewProject: "Apri progetto",
-      openShort: "Apri",
-      detailsCta: "Architettura & dettagli",
-      showArch: "Vedi architettura & scelte",
-      hideArch: "Nascondi architettura",
-      showMore: "Mostra altri progetti ({count})",
-      showLess: "Mostra meno",
-      archLabels: {
-        challenge: "Sfida",
-        architecture: "Architettura",
-        outcome: "Risultato",
-      },
       close: "Chiudi",
       previous: "Progetto precedente",
       next: "Progetto successivo",
-      countSingle: "1 progetto",
-      countPlural: "{count} progetti",
-      countPartial: "{shown} di {total} progetti",
-      emptyState: "Nessun progetto corrisponde al filtro selezionato.",
-      resetFilters: "Mostra tutti i progetti",
+      group: "Raggruppa i progetti",
+      usedWith: "Usati con {tech}",
+      clearTech: "Rimuovi il filtro",
       filters: {
         all: "Tutti",
-        frontend: "React / Next.js",
-        backend: "Java / Node / DB",
-        cloud: "Cloud & Edge",
+        product: "Prodotti",
+        tool: "Strumenti",
+        experiment: "Esperimenti",
       },
-      status: {
-        live: "Live",
-        completed: "Completato",
-        inProgress: "In sviluppo",
+      kindOne: {
+        product: "Prodotto",
+        tool: "Strumento",
+        experiment: "Esperimento",
       },
       items: {
-        goNoGo: {
-          brief: "Progetta un satellite e portalo in orbita insieme ad altri tre giocatori.",
-          title: "Go-No-Go",
-          subtitle: "3D · Co-op",
-          description:
-            "Simulatore educativo di missioni spaziali: dalla definizione degli obiettivi al CubeSat, dall'orbita al lancio.",
-          challenge:
-            "Rendere accessibile la progettazione orbitale in browser mantenendo rigore tecnico e gioco cooperativo in tempo reale.",
-          architecture:
-            "Campus 3D in Three.js, backend Node.js con account su PostgreSQL, analisi orbitali via NASA GMAT e deploy CI/CD su Azure.",
-          outcome:
-            "Missioni cooperative fino a 4 partecipanti con simulazione completa dal payload alla finestra di lancio.",
-        },
         miralia: {
-          desktopBrief: "Un'opera d'arte al giorno, su web, iOS e Android.",
-          brief: "Impara a guardare l'arte: un'opera al giorno, dettagli da scoprire e quiz.",
           title: "Miralia",
-          subtitle: "Web · iOS · Android",
-          description:
-            "App per imparare a guardare davvero un'opera d'arte: ogni giorno un dipinto, una scultura o una stampa con la sua storia, dettagli da esplorare con lo zoom e domande che allenano l'occhio. Catalogo di oltre 4.000 opere da The Met, Cleveland, National Gallery of Art e Wikidata, in otto lingue.",
-          challenge:
-            "Far sentire l'esperienza di un museo su schermi molto diversi, con un catalogo ampio, immagini ad alta risoluzione e un profilo che segue l'utente tra i dispositivi, anche senza account.",
-          architecture:
-            "Un'unica base TypeScript con Expo, Expo Router e React Native Web per web, iOS e Android. Account con codice via email, sincronizzazione e catalogo su Supabase con Row Level Security; web su Cloudflare Pages, widget per la schermata Home e uso offline. CI su GitHub Actions con controlli di tipo, test e build.",
-          outcome:
-            "Web app live con 4.104 opere, quiz giornaliero, percorsi guidati e serie giornaliera, in otto lingue. Esportazioni iOS e Android verificate a ogni modifica.",
+          brief: "Impara a guardare l'arte: un'opera al giorno, dettagli da scoprire e quiz.",
+          desktopBrief: "Un'opera d'arte al giorno, su web, iOS e Android.",
+          description: "Ogni giorno un dipinto, una scultura o una stampa con la sua storia, i dettagli da esplorare con lo zoom e domande che allenano l'occhio. Oltre 4.000 opere dai grandi musei, in otto lingue, su web, iOS e Android.",
+          cta: "Per iniziare",
+          action: "Scopri l'opera del giorno",
+        },
+        goNoGo: {
+          title: "Go-No-Go",
+          brief: "Progetta un satellite e portalo in orbita insieme ad altri tre giocatori.",
+          desktopBrief: "Progetta un satellite e portalo in orbita insieme ad altri tre giocatori.",
+          description: "Dagli obiettivi della missione al CubeSat, dall'orbita al lancio: un simulatore educativo di missioni spaziali che si gioca nel browser, da soli o in squadra fino a quattro persone.",
+          cta: "Per giocare",
+          action: "Lancia il tuo satellite",
         },
         ducat: {
-          desktopBrief: "Spese e budget su web, mobile e desktop.",
-          brief: "Registra le spese anche offline e controlla quanto resta del budget.",
           title: "Ducat",
-          subtitle: "Web · iOS · macOS · Windows",
-          description:
-            "App di finanza personale per registrare una spesa in pochi secondi, con budget, spese ricorrenti e statistiche. Si usa anche senza account, con i dati solo sul dispositivo.",
-          challenge:
-            "Rendere immediato il tracciamento quotidiano delle spese su web, telefono e computer, anche senza rete.",
-          architecture:
-            "Un'unica base React: Capacitor per iPhone e iPad, Tauri per macOS e Windows, web su Cloudflare. Account e sincronizzazione su Supabase (PostgreSQL, Auth, Realtime).",
-          outcome:
-            "Web app live, installer macOS e Windows con aggiornamenti automatici, app iPhone e iPad in beta su TestFlight. Dieci lingue.",
+          brief: "Registra le spese anche offline e controlla quanto resta del budget.",
+          desktopBrief: "Spese e budget su web, mobile e desktop.",
+          description: "Registra una spesa in pochi secondi, tieni d'occhio budget e spese ricorrenti e guarda dove vanno i tuoi soldi. Funziona anche offline e senza account, su web, telefono e computer.",
+          cta: "Per iniziare",
+          action: "Segna la tua prima spesa",
         },
         seenary: {
-          desktopBrief: "Film, serie e anime in un unico diario.",
-          brief: "Tieni il segno tra film, serie TV e anime, episodio dopo episodio.",
           title: "Seenary",
-          subtitle: "Full Stack · Java & AWS",
-          description:
-            "Tracker multilingua per film, serie TV e anime con gestione progressi, valutazioni e recensioni su stack full-stack pronto per la produzione.",
-          challenge:
-            "Unire ricerca rapida, sincronizzazione dei progressi e supporto multilingua su un'architettura scalabile.",
-          architecture:
-            "Frontend Next.js su AWS Amplify integrato con servizi backend Java/Spring Boot, componenti serverless AWS e CI/CD.",
-          outcome:
-            "Esperienza fluida tra catalogo, tracking episodi e recensioni in un'unica piattaforma coerente.",
+          brief: "Tieni il segno tra film, serie TV e anime, episodio dopo episodio.",
+          desktopBrief: "Film, serie e anime in un unico diario.",
+          description: "Un unico diario per film, serie TV e anime: segna a che episodio sei arrivato, dai un voto e scrivi cosa ne pensi. Disponibile in più lingue.",
+          cta: "Per iniziare",
+          action: "Apri il tuo diario",
         },
         eventfinder: {
-          brief: "Trova eventi per città e data, senza duplicati tra le fonti.",
           title: "EventFinder",
-          subtitle: "Next.js · Azure",
-          description:
-            "Motore di ricerca eventi che aggrega in tempo reale Wikidata, fonti civiche e provider come Ticketmaster eliminando i duplicati.",
-          challenge:
-            "Normalizzare feed eterogenei e rimuovere duplicati o località non valide senza rallentare la ricerca.",
-          architecture:
-            "Next.js + TypeScript con API route di deduplicazione cross-source e rilascio continuo su Azure App Service.",
-          outcome:
-            "Risultati puliti filtrabili per città verificata e intervallo di date su un'interfaccia reattiva.",
+          brief: "Trova eventi per città e data, senza duplicati tra le fonti.",
+          desktopBrief: "Trova eventi per città e data, senza duplicati.",
+          description: "Cerca cosa fare in una città e in una data. Raccoglie gli eventi da più fonti e toglie i doppioni, così ogni appuntamento compare una volta sola.",
+          cta: "Per uscire",
+          action: "Cerca un evento",
         },
         isHormuzOpen: {
-          brief: "Verifica se lo Stretto di Hormuz è aperto e consulta la fonte.",
           title: "Is Hormuz Open",
-          subtitle: "Edge · Cloudflare Workers",
-          description:
-            "Utility edge minimale che risponde in un colpo d'occhio se lo Stretto di Hormuz risulta aperto, citando sempre una fonte verificabile.",
-          challenge:
-            "Offrire una risposta binaria istantanea, trasparente e verificabile a costi operativi quasi nulli.",
-          architecture:
-            "Servizio edge TypeScript con Hono eseguito su Cloudflare Workers, dominio custom e deploy automatizzato.",
-          outcome:
-            "Latenza minima a livello globale e interfaccia ridotta all'essenziale.",
+          brief: "Verifica se lo Stretto di Hormuz è aperto e consulta la fonte.",
+          desktopBrief: "Lo Stretto di Hormuz è aperto? Risposta e fonte.",
+          description: "Una sola domanda, una risposta immediata: lo Stretto di Hormuz è aperto? Con la fonte accanto, per poterla verificare.",
+          cta: "Per sapere",
+          action: "Controlla ora",
         },
         exobabel: {
-          brief: "Esplora i dati astronomici e identifica candidati esopianeti con il machine learning.",
           title: "Exobabel",
-          subtitle: "AI & ML",
-          description:
-            "Piattaforma per l'identificazione automatica di esopianeti con modelli di machine learning.",
-          challenge:
-            "Trasformare dataset astronomici open-source e predizioni TensorFlow in uno strumento esplorabile in pochi clic.",
-          architecture:
-            "Interfaccia React connessa a pipeline Python e TensorFlow per analisi e classificazione, distribuita su Azure.",
-          outcome:
-            "Prototipo end-to-end con visualizzazione chiara dei candidati esopianeti.",
+          brief: "Esplora i dati astronomici e identifica candidati esopianeti con il machine learning.",
+          desktopBrief: "Cerca esopianeti nei dati astronomici con il machine learning.",
+          description: "Esplora i dati astronomici e scopri come un modello di machine learning riconosce i possibili esopianeti, in pochi clic.",
+          cta: "Per curiosi",
+          action: "Cerca un esopianeta",
         },
         securityQuiz: {
+          title: "Quiz Sicurezza dei Sistemi Informativi",
           shortTitle: "Quiz sicurezza",
           brief: "Preparati con 73 domande commentate in cinque lingue, anche offline.",
-          title: "Quiz Sicurezza dei Sistemi Informativi",
-          subtitle: "PWA · Offline-first",
-          description:
-            "Simulatore d'esame installabile come Progressive Web App con 73 quesiti commentati in 5 lingue basati su prove reali.",
-          challenge:
-            "Creare uno strumento di ripasso velocissimo su smartphone, utilizzabile anche completamente offline.",
-          architecture:
-            "PWA in HTML, CSS e JavaScript puro senza dipendenze esterne, cache offline e deploy su Cloudflare Pages.",
-          outcome:
-            "Caricamento istantaneo, spiegazione puntuale degli errori e supporto completo a 5 lingue.",
+          desktopBrief: "73 domande commentate per l'esame, anche offline.",
+          description: "73 domande commentate, tratte da prove reali, per prepararti all'esame di Sicurezza dei Sistemi Informativi. In cinque lingue, installabile e utilizzabile anche offline.",
+          cta: "Per studiare",
+          action: "Inizia il quiz",
         },
       },
     },
@@ -336,149 +275,88 @@ export const translations = {
       ],
     },
     projects: {
-      allTech: "All technologies",
-      choose: "Choose a project",
-      eyebrow: "Projects",
-      title: "Selected projects",
-      viewProject: "Open project",
-      openShort: "Open",
-      detailsCta: "Architecture & details",
-      showArch: "View architecture & choices",
-      hideArch: "Hide architecture",
-      showMore: "Show more projects ({count})",
-      showLess: "Show less",
-      archLabels: {
-        challenge: "Challenge",
-        architecture: "Architecture",
-        outcome: "Outcome",
-      },
       close: "Close",
       previous: "Previous project",
       next: "Next project",
-      countSingle: "1 project",
-      countPlural: "{count} projects",
-      countPartial: "{shown} of {total} projects",
-      emptyState: "No projects match the selected filter.",
-      resetFilters: "Show all projects",
+      group: "Group projects",
+      usedWith: "Built with {tech}",
+      clearTech: "Remove filter",
       filters: {
         all: "All",
-        frontend: "React / Next.js",
-        backend: "Java / Node / DB",
-        cloud: "Cloud & Edge",
+        product: "Products",
+        tool: "Tools",
+        experiment: "Experiments",
       },
-      status: {
-        live: "Live",
-        completed: "Completed",
-        inProgress: "In progress",
+      kindOne: {
+        product: "Product",
+        tool: "Tool",
+        experiment: "Experiment",
       },
       items: {
-        goNoGo: {
-          brief: "Design a satellite and launch it with up to three other players.",
-          title: "Go-No-Go",
-          subtitle: "3D · Co-op",
-          description:
-            "Educational space mission design simulator: from mission goals and CubeSat assembly to orbit and launch.",
-          challenge:
-            "Make orbital mission planning intuitive in the browser while preserving physics accuracy and real-time cooperative gameplay.",
-          architecture:
-            "Interactive Three.js 3D campus, Node.js backend with PostgreSQL accounts, NASA GMAT orbital analysis, and Azure CI/CD.",
-          outcome:
-            "Cooperative missions for up to 4 players simulating every phase from payload selection to launch window.",
-        },
         miralia: {
-          desktopBrief: "One work of art a day, on web, iOS and Android.",
-          brief: "Learn to look at art: one work a day, details to discover and quizzes.",
           title: "Miralia",
-          subtitle: "Web · iOS · Android",
-          description:
-            "App for learning to really look at a work of art: each day a painting, sculpture or print with its story, details to explore with zoom and questions that train your eye. A catalogue of over 4,000 works from The Met, Cleveland, the National Gallery of Art and Wikidata, in eight languages.",
-          challenge:
-            "Bring a museum visit to very different screens, with a large catalogue, high-resolution images and a profile that follows the user across devices, even without an account.",
-          architecture:
-            "A single TypeScript codebase with Expo, Expo Router and React Native Web for web, iOS and Android. Email-code accounts, sync and catalogue on Supabase with Row Level Security; web on Cloudflare Pages, Home Screen widgets and offline use. CI on GitHub Actions with type checks, tests and builds.",
-          outcome:
-            "Live web app with 4,104 works, a daily quiz, guided trails and streaks, in eight languages. iOS and Android exports verified on every change.",
+          brief: "Learn to look at art: one work a day, details to discover and quizzes.",
+          desktopBrief: "One work of art a day, on web, iOS and Android.",
+          description: "Every day a painting, sculpture or print with its story, details to explore by zooming in, and questions that train your eye. Over 4,000 works from the great museums, in eight languages, on web, iOS and Android.",
+          cta: "To get started",
+          action: "Discover today's artwork",
+        },
+        goNoGo: {
+          title: "Go-No-Go",
+          brief: "Design a satellite and launch it with up to three other players.",
+          desktopBrief: "Design a satellite and launch it with up to three other players.",
+          description: "From mission goals to the CubeSat, from orbit to launch: an educational space mission simulator you play in the browser, solo or in a team of up to four.",
+          cta: "To play",
+          action: "Launch your satellite",
         },
         ducat: {
-          desktopBrief: "Expenses and budgets across devices.",
-          brief: "Track expenses offline and check your remaining budget.",
           title: "Ducat",
-          subtitle: "Web · iOS · macOS · Windows",
-          description:
-            "Personal finance app to log an expense in seconds, with budgets, recurring expenses and analytics. It also works without an account, keeping data on the device only.",
-          challenge:
-            "Make daily expense tracking immediate on web, phone and desktop, even without a connection.",
-          architecture:
-            "A single React codebase: Capacitor for iPhone and iPad, Tauri for macOS and Windows, web on Cloudflare. Accounts and sync on Supabase (PostgreSQL, Auth, Realtime).",
-          outcome:
-            "Live web app, macOS and Windows installers with auto-updates, iPhone and iPad app in TestFlight beta. Ten languages.",
+          brief: "Track expenses offline and check your remaining budget.",
+          desktopBrief: "Expenses and budgets across devices.",
+          description: "Log an expense in seconds, keep an eye on your budget and recurring costs, and see where your money goes. It works offline and without an account, on web, phone and computer.",
+          cta: "To get started",
+          action: "Log your first expense",
         },
         seenary: {
-          desktopBrief: "Track films, series and anime in one place.",
-          brief: "Keep track of films, TV series and anime, episode by episode.",
           title: "Seenary",
-          subtitle: "Full Stack · Java & AWS",
-          description:
-            "Multilingual tracker for films, TV series, and anime with episode progress, ratings, and reviews on a production-ready full-stack setup.",
-          challenge:
-            "Deliver fast discovery, reliable progress sync, and multilingual UX on a scalable architecture.",
-          architecture:
-            "Next.js frontend on AWS Amplify integrated with Java/Spring Boot backend services, AWS serverless components, and CI/CD.",
-          outcome:
-            "Cohesive end-to-end product unifying catalog discovery, tracking, and reviews.",
+          brief: "Keep track of films, TV series and anime, episode by episode.",
+          desktopBrief: "Films, series and anime in one diary.",
+          description: "One diary for films, TV series and anime: note which episode you're on, rate it and write what you think. Available in several languages.",
+          cta: "To get started",
+          action: "Open your diary",
         },
         eventfinder: {
-          brief: "Find events by city and date without duplicate listings.",
           title: "EventFinder",
-          subtitle: "Next.js · Azure",
-          description:
-            "Real-time event search engine aggregating Wikidata, civic feeds, and providers like Ticketmaster with cross-source deduplication.",
-          challenge:
-            "Normalize heterogeneous event feeds and strip duplicates or invalid locations without slowing search.",
-          architecture:
-            "Next.js and TypeScript with cross-source deduplication API routes and continuous deployment on Azure App Service.",
-          outcome:
-            "Clean, reliable search results filterable by verified city and date range.",
+          brief: "Find events by city and date without duplicate listings.",
+          desktopBrief: "Find events by city and date, no duplicates.",
+          description: "Search for things to do in a city on a given date. It gathers events from several sources and removes the duplicates, so every event appears only once.",
+          cta: "To go out",
+          action: "Find an event",
         },
         isHormuzOpen: {
-          brief: "Check whether the Strait of Hormuz is open and consult the source.",
           title: "Is Hormuz Open",
-          subtitle: "Edge · Cloudflare Workers",
-          description:
-            "Minimal edge utility reporting at a glance whether the Strait of Hormuz appears open, always citing a verifiable source.",
-          challenge:
-            "Deliver an instant, transparent binary answer backed by verifiable sources at near-zero operating cost.",
-          architecture:
-            "TypeScript edge service with Hono on Cloudflare Workers, custom domain, and automated CI/CD.",
-          outcome:
-            "Global low-latency delivery paired with an intentionally stripped-back interface.",
+          brief: "Check whether the Strait of Hormuz is open and consult the source.",
+          desktopBrief: "Is the Strait of Hormuz open? Answer and source.",
+          description: "One question, one instant answer: is the Strait of Hormuz open? With the source right next to it, so you can verify it.",
+          cta: "To find out",
+          action: "Check now",
         },
         exobabel: {
-          brief: "Explore astronomical data and identify exoplanet candidates with machine learning.",
           title: "Exobabel",
-          subtitle: "AI & ML",
-          description:
-            "Platform for automatic exoplanet identification powered by machine learning.",
-          challenge:
-            "Turn open-source astronomical datasets and TensorFlow predictions into an interactive exploration tool.",
-          architecture:
-            "React frontend connected to Python and TensorFlow classification pipelines, deployed on Azure.",
-          outcome:
-            "End-to-end prototype presenting complex exoplanet candidates clearly.",
+          brief: "Explore astronomical data and identify exoplanet candidates with machine learning.",
+          desktopBrief: "Look for exoplanets in astronomical data with machine learning.",
+          description: "Explore astronomical data and see how a machine learning model spots possible exoplanets, in a few clicks.",
+          cta: "For the curious",
+          action: "Search for an exoplanet",
         },
         securityQuiz: {
+          title: "Information Systems Security Quiz",
           shortTitle: "Security quiz",
           brief: "Practise with 73 questions and explanations in five languages, even offline.",
-          title: "Information Systems Security Quiz",
-          subtitle: "PWA · Offline-first",
-          description:
-            "Installable Progressive Web App exam simulator featuring 73 annotated questions in 5 languages derived from past papers.",
-          challenge:
-            "Build an instant mobile study tool that works reliably even with zero connectivity.",
-          architecture:
-            "Dependency-free HTML, CSS, and vanilla JavaScript PWA with offline caching deployed on Cloudflare Pages.",
-          outcome:
-            "Instant load times, mistake explanations, and full 5-language support.",
+          desktopBrief: "73 explained questions for the exam, even offline.",
+          description: "73 explained questions, drawn from real exams, to prepare for the Information Systems Security exam. In five languages, installable and usable offline.",
+          cta: "To study",
+          action: "Start the quiz",
         },
       },
     },

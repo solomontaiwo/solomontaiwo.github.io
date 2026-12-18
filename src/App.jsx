@@ -9,88 +9,79 @@ import "./App.css";
 const projectCatalog = [
   {
     id: "miralia",
+    kind: "product",
     sortDate: "2026-12-17",
     image: "/images/projects/miralia/miralia.webp",
     featureImage: "/images/projects/miralia/miralia-feature.webp",
     dark: true,
-    tagCount: 2,
     link: "https://miralia-5p6.pages.dev/",
     hostLabel: "pages.dev",
     tech: ["React Native", "Expo", "TypeScript", "Supabase", "Cloudflare", "CI/CD"],
-    groups: ["frontend", "backend", "cloud"],
-    status: "live",
     featured: true,
   },
   {
     id: "goNoGo",
+    kind: "experiment",
     sortDate: "2026-11-15",
     image: "/images/projects/go-no-go/go-no-go.webp",
     link: "https://gonogogame.space/en",
     hostLabel: "gonogogame.space",
     tech: ["Three.js", "Node.js", "PostgreSQL", "NASA GMAT", "Azure", "CI/CD"],
-    groups: ["backend", "cloud"],
-    status: "live",
   },
   {
     id: "ducat",
+    kind: "product",
     sortDate: "2026-11-01",
     image: "/images/projects/ducat/ducat.webp",
     tallImage: "/images/projects/ducat/ducat-tall.webp",
     link: "https://ducatapp.com/",
     hostLabel: "ducatapp.com",
     tech: ["React", "Capacitor", "Tauri", "Supabase", "Cloudflare", "CI/CD"],
-    groups: ["frontend", "backend", "cloud"],
-    status: "live",
   },
   {
     id: "seenary",
+    kind: "product",
     sortDate: "2026-07-26",
     image: "/images/projects/seenary/seenary.webp",
     link: "https://main.d10eewmnsih3qy.amplifyapp.com/",
     hostLabel: "amplifyapp.com",
     tech: ["Next.js", "Java", "Spring", "AWS", "CI/CD"],
-    groups: ["frontend", "backend", "cloud"],
-    status: "live",
   },
   {
     id: "eventfinder",
+    kind: "tool",
     sortDate: "2026-06-21",
     image: "/images/projects/eventfinder/eventfinder.webp",
     link: "https://event-planner-cuhua6hpb8bwc7ft.italynorth-01.azurewebsites.net/",
     hostLabel: "azurewebsites.net",
     tech: ["Next.js", "TypeScript", "API", "Azure", "CI/CD"],
-    groups: ["frontend", "cloud"],
-    status: "live",
   },
   {
     id: "isHormuzOpen",
+    kind: "tool",
     sortDate: "2026-06-21",
     image: "/images/projects/is-hormuz-open/is-hormuz-open.webp",
     link: "https://is-hormuz-open.com/",
     hostLabel: "is-hormuz-open.com",
     tech: ["TypeScript", "Cloudflare", "Hono", "CI/CD"],
-    groups: ["cloud"],
-    status: "live",
   },
   {
     id: "exobabel",
+    kind: "experiment",
     sortDate: "2025-10-05",
     image: "/images/projects/exobabel/exobabel.webp",
     link: "https://witty-field-0719a7f03.2.azurestaticapps.net/",
     hostLabel: "azurestaticapps.net",
     tech: ["React", "Python", "TensorFlow", "ML", "Azure"],
-    groups: ["frontend", "backend"],
-    status: "live",
   },
   {
     id: "securityQuiz",
+    kind: "tool",
     sortDate: "2026-08-30",
     image: "/images/projects/security-quiz/security-quiz.svg",
     link: "https://information-security-quiz.pages.dev/",
     hostLabel: "pages.dev",
     tech: ["HTML", "CSS", "JavaScript", "PWA", "Cloudflare", "CI/CD"],
-    groups: ["frontend", "cloud"],
-    status: "live",
   },
 ];
 
@@ -122,9 +113,9 @@ function viewTransition(kind, update, { prepare, after, ready, cleanup } = {}) {
   }
   prepare?.();
   root.dataset.vt = kind;
-  const transition = (activeTransition = document.startViewTransition(() => {
+  const transition = (activeTransition = document.startViewTransition(async () => {
     flushSync(update);
-    after?.();
+    await after?.();
   }));
   if (ready) transition.ready.then(ready, () => {});
   transition.finished.catch(() => {}).then(() => {
@@ -246,15 +237,9 @@ function CommandPalette({ open, onClose, actions, t }) {
 /* ---------- Main App ---------- */
 const sections = ["projects", "skills", "about", "contact"];
 const themes = { system: FaDesktop, light: FaSun, dark: FaMoon };
-const technologies = [
-  ...new Set(
-    projectCatalog
-      .flatMap((p) => p.tech)
-      .map((name) => Object.keys(SKILL_ALIASES).find((k) => SKILL_ALIASES[k].includes(name)) || name),
-  ),
-].sort();
-const matching = (skill) =>
-  skill ? projectCatalog.filter((p) => projectMatchesSkill(p, skill)) : projectCatalog;
+const kinds = ["product", "tool", "experiment"];
+const matching = (skill, kind) =>
+  projectCatalog.filter((p) => (!skill || projectMatchesSkill(p, skill)) && (!kind || p.kind === kind));
 
 function Header({ t, language, toggleLanguage, theme, setTheme, active, onNav }) {
   const [open, setOpen] = useState(false);
@@ -366,41 +351,91 @@ function projectImage(project, width) {
 }
 
 const desktopQuery = window.matchMedia("(min-width: 1024px)");
-const desktopFilters = ["", "React", "Next.js", "Java", "TypeScript", "Cloudflare", "Python"];
 
-function ProjectDialog({ project, t, close }) {
+const lowEnd = () => navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
+const canMorph = () => !!document.startViewTransition && !reducedMotion() && !lowEnd();
+const dialogSizes = "(max-width: 760px) 90vw, 720px";
+function imageProps(project, sizes) {
+  return {
+    src: project.image,
+    srcSet: project.image.endsWith(".webp")
+      ? projectImage(project, 720) + " 720w, " + project.image + " " + (project.id === "ducat" ? 1600 : 1440) + "w"
+      : undefined,
+    sizes,
+  };
+}
+const unname = (...nodes) => nodes.forEach((node) => node && (node.style.viewTransitionName = ""));
+
+/* One tappable bar that invites people to open the live project. */
+function LinkBar({ project, item }) {
+  return (
+    <a className="bar" href={project.link} target="_blank" rel="noopener noreferrer">
+      <span className="u">
+        <small>{item.cta}</small>
+        <span>{item.action}</span>
+      </span>
+      <b aria-hidden="true">↗</b>
+    </a>
+  );
+}
+
+function ProjectDialog({ detail, t, close }) {
+  const { project, morph, placeholder } = detail;
   const ref = useRef(null);
   const item = t.projects.items[project.id];
-  useEffect(() => {
+  useLayoutEffect(() => {
     ref.current.showModal();
   }, []);
+  /* The card grows into the sheet and the sheet shrinks back into its card. */
+  function requestClose() {
+    const dialog = ref.current;
+    if (!dialog.open || dialog.classList.contains("leaving")) return;
+    if (!morph) {
+      dialog.classList.add("leaving");
+      setTimeout(() => dialog.close(), reducedMotion() ? 0 : 180);
+      return;
+    }
+    const sheet = dialog.querySelector(".sheet");
+    const scrim = dialog.querySelector(".scrim");
+    const card = document.querySelector('.project-card[data-id="' + project.id + '"]');
+    viewTransition("dialog", () => dialog.close(), {
+      prepare: () => {
+        sheet.style.viewTransitionName = "project";
+        scrim.style.viewTransitionName = "scrim";
+      },
+      after: () => {
+        if (card) card.style.viewTransitionName = "project";
+      },
+      cleanup: () => unname(sheet, scrim, card),
+    });
+  }
   return (
     <dialog
       ref={ref}
-      className="project-dialog"
+      className={"project-dialog" + (morph ? "" : " fade")}
       aria-labelledby="project-title"
       onClose={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        requestClose();
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) ref.current.close();
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
-      <div>
-        <button className="close" aria-label={t.projects.close} onClick={() => ref.current.close()}>
+      <div className="scrim" onClick={requestClose} />
+      <div className="sheet">
+        <button className="close" aria-label={t.projects.close} onClick={requestClose}>
           ×
         </button>
-        <img src={project.image} alt="" />
+        <div className="media" style={placeholder ? { backgroundImage: "url(" + placeholder + ")" } : undefined}>
+          <img {...imageProps(project, dialogSizes)} alt="" />
+        </div>
         <div className="dialog-body">
+          <small>{t.projects.kindOne[project.kind]}</small>
           <h2 id="project-title">{item.title}</h2>
-          <p>{project.tech.join(" · ")}</p>
-          {Object.entries(t.projects.archLabels).map(([key, label]) => (
-            <div key={key}>
-              <small>{label}</small>
-              <p>{item[key]}</p>
-            </div>
-          ))}
-          <a className="pill" href={project.link} target="_blank" rel="noopener noreferrer">
-            {t.projects.viewProject} ↗
-          </a>
+          <p>{item.description}</p>
+          <LinkBar project={project} item={item} />
         </div>
       </div>
     </dialog>
@@ -427,9 +462,27 @@ function untilt(e) {
   for (const name of ["--rx", "--ry", "--px", "--py"]) card.style.setProperty(name, name[1] === "r" ? "0deg" : "0");
 }
 
-function DesktopProjects({ t, skill, filter, open }) {
-  const projects = matching(skill);
-  const options = desktopFilters.includes(skill) ? desktopFilters : [...desktopFilters, skill];
+/* Narrow the list by kind of work, or show which projects use a technology picked in the skills section. */
+function Groups({ t, skill, kind, apply, className }) {
+  return (
+    <div className={className} data-rv="" role="group" aria-label={t.projects.group}>
+      {["", ...kinds].map((k) => (
+        <button key={k} aria-pressed={!skill && kind === k} onClick={() => apply("", k)}>
+          {t.projects.filters[k || "all"]}
+        </button>
+      ))}
+      {skill && (
+        <button className="tech-chip" aria-label={t.projects.clearTech} onClick={() => apply("", "")}>
+          {t.projects.usedWith.replace("{tech}", skill)} <span aria-hidden="true">×</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function DesktopProjects({ t, skill, kind, apply, open }) {
+  const projects = matching(skill, kind);
+  const filtered = skill || kind;
   return (
     <section id="projects" tabIndex={-1}>
       <div className="row">
@@ -439,49 +492,34 @@ function DesktopProjects({ t, skill, filter, open }) {
             <span key={projects.length}>{String(projects.length).padStart(2, "0")}</span>
           </sup>
         </h2>
-        <div className="tech-filters rv" data-rv="" role="group" aria-label={t.skills.activeFilterPrefix}>
-          {options.map((k) => (
-            <button key={k} aria-pressed={skill === k} onClick={() => filter(k)}>
-              {k || t.projects.filters.all}
-            </button>
-          ))}
-        </div>
+        <Groups {...{ t, skill, kind, apply }} className="kind-filters rv" />
       </div>
-      <div className={"project-grid" + (skill ? " filtered" : "")} data-rv="">
+      <div className={"project-grid" + (filtered ? " filtered" : "")} data-rv="">
         {projects.map((p, i) => {
           const text = t.projects.items[p.id];
-          const kind = skill ? "compact" : p.featured ? "feature" : i < 3 ? "side" : "compact";
+          const shape = filtered ? "compact" : p.featured ? "feature" : i < 3 ? "side" : "compact";
+          const src =
+            shape === "feature"
+              ? p.featureImage || p.image
+              : shape === "side" && p.tallImage
+                ? p.tallImage
+                : projectImage(p, 720);
           return (
             <button
-              className={"project-card rv " + kind + (kind === "feature" && p.dark ? " dark" : "")}
+              className={"project-card rv " + shape + (shape === "feature" && p.dark ? " dark" : "")}
               key={p.id}
               data-id={p.id}
               style={{ "--i": i }}
               onPointerMove={tilt}
               onPointerLeave={untilt}
-              onClick={() => open(p)}
-              aria-label={text.title + " — " + t.projects.detailsCta}
+              onClick={(e) => open(p, e.currentTarget)}
             >
               <span className="visual">
-                <img
-                  src={
-                    kind === "feature"
-                      ? p.featureImage || p.image
-                      : kind === "side" && p.tallImage
-                        ? p.tallImage
-                        : projectImage(p, 720)
-                  }
-                  alt=""
-                  loading={kind === "compact" ? "lazy" : "eager"}
-                />
+                <img src={src} alt="" loading={shape === "compact" ? "lazy" : "eager"} />
               </span>
               <span className="card-text">
-                <small>{p.tech.slice(0, p.tagCount || (kind === "side" ? 2 : 3)).join(" / ")}</small>
                 <strong>{text.shortTitle || text.title}</strong>
-                {kind !== "compact" && <span className="brief">{text.desktopBrief || text.brief}</span>}
-              </span>
-              <span className="arrow" aria-hidden="true">
-                ↗
+                <span className="brief">{text.desktopBrief || text.brief}</span>
               </span>
             </button>
           );
@@ -494,18 +532,7 @@ function DesktopProjects({ t, skill, filter, open }) {
 function Slide({ project, item, t, offset, current }) {
   const image = (
     <img
-      src={project.image}
-      srcSet={
-        project.image.endsWith(".webp")
-          ? projectImage(project, 720) +
-            " 720w, " +
-            project.image +
-            " " +
-            (project.id === "ducat" ? 1600 : 1440) +
-            "w"
-          : undefined
-      }
-      sizes="(max-width:1280px) 90vw,1152px"
+      {...imageProps(project, "(max-width:1280px) 90vw,1152px")}
       alt=""
       draggable={false}
       fetchPriority={current ? "high" : undefined}
@@ -528,18 +555,16 @@ function Slide({ project, item, t, offset, current }) {
           image
         )}
       </div>
-      <small>{project.tech.slice(0, project.tagCount || 3).join(" / ")}</small>
+      <small>{t.projects.kindOne[project.kind]}</small>
       <h3 className={item.title.length > 12 ? "long" : ""}>{item.title}</h3>
       <p>{item.brief}</p>
-      <a className="pill" href={project.link} target="_blank" rel="noopener noreferrer">
-        {t.projects.viewProject} ↗
-      </a>
+      <LinkBar project={project} item={item} />
     </div>
   );
 }
 
-function Projects({ t, skill, filter, selected, select }) {
-  const projects = matching(skill);
+function Projects({ t, skill, kind, apply, selected, select }) {
+  const projects = matching(skill, kind);
   const project = projects.find((p) => p.id === selected) || projects[0];
   const index = projects.indexOf(project);
   const item = t.projects.items[project.id];
@@ -555,7 +580,7 @@ function Projects({ t, skill, filter, selected, select }) {
     const x = active.offsetLeft;
     if (x < container.scrollLeft || x + active.offsetWidth > container.scrollLeft + container.clientWidth)
       container.scrollLeft = x - (container.clientWidth - active.offsetWidth) / 2;
-  }, [project.id, skill]);
+  }, [project.id, skill, kind]);
   useEffect(() => () => clearTimeout(settle.current), []);
   function moving() {
     deck.current.classList.add("moving");
@@ -666,6 +691,7 @@ function Projects({ t, skill, filter, selected, select }) {
           </button>
         </div>
       </div>
+      <Groups {...{ t, skill, kind, apply }} className="pills rv" />
       <div
         className="deck rv"
         data-rv=""
@@ -689,27 +715,6 @@ function Projects({ t, skill, filter, selected, select }) {
       <div className="sr" aria-live="polite">
         {item.title}
       </div>
-      <div className="filters rv" data-rv="">
-        <select
-          aria-label={t.skills.activeFilterPrefix}
-          value={skill}
-          onChange={(e) => filter(e.target.value)}
-        >
-          <option value="">{t.projects.allTech}</option>
-          {technologies.map((k) => (
-            <option key={k} value={k}>
-              {k} ({matching(k).length})
-            </option>
-          ))}
-        </select>
-        <select aria-label={t.projects.choose} value={project.id} onChange={(e) => jump(e.target.value)}>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {t.projects.items[p.id].title}
-            </option>
-          ))}
-        </select>
-      </div>
       <div className="choices rv" data-rv="" ref={rail}>
         {projects.map((p) => {
           const text = t.projects.items[p.id];
@@ -721,21 +726,6 @@ function Projects({ t, skill, filter, selected, select }) {
           );
         })}
       </div>
-      <details className="architecture">
-        <summary>{t.projects.detailsCta}</summary>
-        <div className="info">
-          {Object.entries(t.projects.archLabels).map(([key, label]) => (
-            <div key={key}>
-              <small>{label}</small>
-              {item[key]}
-            </div>
-          ))}
-          <div>
-            <small>Stack</small>
-            {project.tech.join(" · ")}
-          </div>
-        </div>
-      </details>
     </section>
   );
 }
@@ -820,12 +810,50 @@ export default function App() {
     desktopQuery.addEventListener("change", resize);
     return () => desktopQuery.removeEventListener("change", resize);
   }, []);
-  function openProject(project) {
+  /* Warm the detail pictures in idle time so opening a project never shows an empty image. */
+  useEffect(() => {
+    if (!desktop || navigator.connection?.saveData) return;
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
+    const handles = projectCatalog.map((p, i) =>
+      idle(() => {
+        const image = new Image();
+        const { src, srcSet, sizes } = imageProps(p, dialogSizes);
+        image.sizes = sizes;
+        if (srcSet) image.srcset = srcSet;
+        image.src = src;
+      }, { timeout: 4000 + i * 300 }),
+    );
+    return () => handles.forEach((h) => (window.cancelIdleCallback || clearTimeout)(h));
+  }, [desktop]);
+  /* On desktop the card grows into the detail sheet. */
+  function openProject(project, card) {
     select(project.id);
-    if (desktop) setDetail(project);
+    if (!desktop) return;
+    const morph = !!card && canMorph();
+    const placeholder = card?.querySelector("img")?.currentSrc;
+    if (!morph) {
+      setDetail({ project, morph, placeholder });
+      return;
+    }
+    const sheet = () => document.querySelector(".project-dialog .sheet");
+    const scrim = () => document.querySelector(".project-dialog .scrim");
+    viewTransition("dialog", () => setDetail({ project, morph, placeholder }), {
+      prepare: () => {
+        card.style.viewTransitionName = "project";
+      },
+      after: async () => {
+        unname(card);
+        sheet().style.viewTransitionName = "project";
+        scrim().style.viewTransitionName = "scrim";
+        /* Never reveal an empty picture: wait briefly for it to be decoded. */
+        await Promise.race([sheet().querySelector("img").decode().catch(() => {}), new Promise((done) => setTimeout(done, 250))]);
+      },
+      cleanup: () => unname(card, sheet(), scrim()),
+    });
   }
   const [selected, select] = useState(projectCatalog[0].id);
   const [skill, setSkill] = useState("");
+  const [kind, setKind] = useState("");
   const [cmdOpen, setCmdOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [active, setActive] = useState("");
@@ -964,11 +992,12 @@ export default function App() {
       },
     );
   }
-  /* On desktop the cards morph from the old layout to the filtered one. */
-  function filter(k, animate = true) {
+  /* Picks a kind of work or a technology; on desktop the cards morph into the new layout. */
+  function apply(nextSkill, nextKind, animate = true) {
     const update = () => {
-      setSkill(k);
-      const results = matching(k);
+      setSkill(nextSkill);
+      setKind(nextKind);
+      const results = matching(nextSkill, nextKind);
       if (!results.some((p) => p.id === selected)) select(results[0].id);
     };
     /* Cards and everything below them get names so they glide to their new position. */
@@ -986,7 +1015,7 @@ export default function App() {
         document.querySelector(selector).style.viewTransitionName = name;
       });
     };
-    if (!animate || !desktop || k === skill || !document.querySelector(".project-grid")) update();
+    if (!animate || !desktop || (nextSkill === skill && nextKind === kind) || !document.querySelector(".project-grid")) update();
     else
       viewTransition("filter", update, {
         prepare: mark,
@@ -1038,6 +1067,7 @@ export default function App() {
       group: t.command.groups.projects,
       run: () => {
         setSkill("");
+        setKind("");
         openProject(p);
         go("projects");
       },
@@ -1057,7 +1087,7 @@ export default function App() {
         <div className="hero">
           <small>Full stack engineer</small>
           <span className="available">{t.hero.badge}</span>
-          <h1 aria-label={t.hero.name + "."} style={{ "--n": t.hero.name.length }}>
+          <h1 aria-label={t.hero.name}>
             {t.hero.name.split(" ").map((word, w, words) => (
               <React.Fragment key={w}>
                 <span className="word" aria-hidden="true">
@@ -1074,9 +1104,6 @@ export default function App() {
                 {w < words.length - 1 && " "}
               </React.Fragment>
             ))}
-            <span className="dot" aria-hidden="true">
-              .
-            </span>
           </h1>
           <p>{t.hero.description}</p>
           <a className="link" href="#projects">
@@ -1084,16 +1111,16 @@ export default function App() {
           </a>
         </div>
         {desktop ? (
-          <DesktopProjects {...{ t, skill, filter }} open={openProject} />
+          <DesktopProjects {...{ t, skill, kind, apply }} open={openProject} />
         ) : (
-          <Projects {...{ t, skill, filter, selected, select }} />
+          <Projects {...{ t, skill, kind, apply, selected, select }} />
         )}
-        {detail && <ProjectDialog project={detail} t={t} close={() => setDetail(null)} />}
+        {detail && <ProjectDialog detail={detail} t={t} close={() => setDetail(null)} />}
         <Skills
           desktop={desktop}
           t={t}
           filter={(k) => {
-            filter(k, false);
+            apply(k, "", false);
             go("projects");
           }}
         />

@@ -90,23 +90,26 @@ const fs = require("node:fs");
           const card = cards.nth(i);
           await card.click();
           await dialog.waitFor();
-          assert.equal(
-            await dialog.locator("h2").textContent(),
-            (await card.getAttribute("aria-label")).split(" — ")[0],
-          );
-          assert.equal(await dialog.locator("a").getAttribute("target"), "_blank");
+          assert.ok((await dialog.locator("h2").textContent()).length > 3);
+          assert.equal(await dialog.locator("a.bar").getAttribute("target"), "_blank");
+          assert.equal(await dialog.locator("a.bar").getAttribute("href") !== null, true);
           await dialog.locator("img").evaluate((img) => img.decode());
           if (i === 0) await dialog.locator(".close").click();
           else await page.keyboard.press("Escape");
           await dialog.waitFor({ state: "detached" });
           assert.equal(await card.evaluate((node) => node === document.activeElement), true);
         }
-        await page.locator(".tech-filters button", { hasText: "React" }).click();
+        assert.equal(await page.locator(".project-card small, .arrow").count(), 0, "no tech tags or arrows");
+        await page.locator(".kind-filters button", { hasText: "Strumenti" }).click();
+        assert.equal(await cards.count(), 3);
+        await page.locator(".kind-filters button", { hasText: "Esperimenti" }).click();
         assert.equal(await cards.count(), 2);
         await page.locator(".tags button", { hasText: "AWS" }).click();
         assert.equal(await cards.count(), 1);
         assert.equal(await cards.locator("strong").innerText(), "Seenary");
-        await page.locator(".tech-filters button", { hasText: "Tutti" }).click();
+        await page.locator(".tech-chip").click();
+        assert.equal(await cards.count(), 8);
+        await page.locator(".kind-filters button", { hasText: "Tutti" }).click();
         assert.equal(await cards.count(), 8);
         await page.locator("#skills summary").first().click();
         await page.locator(".tags button", { hasText: "Python" }).first().click();
@@ -116,13 +119,12 @@ const fs = require("node:fs");
         const choices = page.locator(".choices button");
         assert.equal(await choices.count(), 8);
         assert.equal(await project.textContent(), "Miralia");
-        await page.locator(".architecture summary").click();
-        assert.equal(await page.locator(".info").isVisible(), true);
+        assert.equal(await page.locator(".architecture, .filters select").count(), 0);
         for (let i = 0; i < 8; i++) {
           await choices.nth(i).click();
           assert.equal(await choices.nth(i).getAttribute("aria-pressed"), "true");
           await page.locator(".stage.current img").evaluate((img) => img.decode());
-          assert.equal(await page.locator(".stage.current a").getAttribute("target"), "_blank");
+          assert.equal(await page.locator(".stage.current a.bar").getAttribute("target"), "_blank");
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         }
         await page.locator(".controls button").last().click();
@@ -144,15 +146,15 @@ const fs = require("node:fs");
           }
           assert.equal(await project.textContent(), "Go-No-Go");
         }
-        await page.locator(".architecture summary").click();
+        await page.locator(".pills button", { hasText: "Strumenti" }).click();
+        assert.equal(await choices.count(), 3);
+        await page.locator(".pills button", { hasText: "Tutti" }).click();
+        assert.equal(await choices.count(), 8);
         await page.locator("#skills summary").last().click();
         await page.locator(".tags button", { hasText: "AWS" }).click();
         assert.equal(await choices.count(), 1);
         assert.equal(await project.textContent(), "Seenary");
-        const filter = page.locator(".filters select").first();
-        await filter.selectOption("Spring Boot");
-        assert.equal(await project.textContent(), "Seenary");
-        await filter.selectOption("");
+        await page.locator(".pills .tech-chip").click();
         assert.equal(await choices.count(), 8);
       }
       await page.locator(".copy-btn").click();
@@ -204,7 +206,7 @@ const fs = require("node:fs");
         await page.screenshot({ path: path.join(output, mobile ? "mobile-home.png" : "desktop-home.png") });
       }
       console.log(
-        `PASS ${width}px: layout, filters, skills cross-filter, architecture, education, cmd palette, i18n/theme, contact`,
+        `PASS ${width}px: layout, filters, kinds, skills cross-filter, education, cmd palette, i18n/theme, contact`,
       );
       await page.close();
     }

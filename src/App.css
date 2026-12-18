@@ -247,7 +247,6 @@ small {
   letter-spacing: 0.055em;
 }
 small,
-h1 .dot,
 .link,
 .lang,
 .email,
@@ -279,8 +278,7 @@ summary:after,
   display: inline-block;
   white-space: nowrap;
 }
-.letter,
-.dot {
+.letter {
   display: inline-block;
 }
 .hero small {
@@ -434,14 +432,97 @@ section > p {
     linear-gradient(90deg, #030816f5, #06122ed9 45%, transparent 88%),
     linear-gradient(transparent 50%, #03081696);
 }
-[data-theme="dark"] .stage .pill {
-  color: #081128;
-  background: #f4f7ff;
-}
 .stage small {
   max-width: 49cqw;
 }
+/* One tappable bar that invites people to open the live project. */
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+  min-height: 54px;
+  margin-top: 16px;
+  padding: 6px 6px 6px 16px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.bar:hover {
+  opacity: 1;
+  border-color: var(--blue);
+}
+.bar .u {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  text-align: left;
+}
+.bar small {
+  display: block;
+  max-width: none;
+  font-size: 11px;
+}
+.bar .u > span {
+  display: block;
+  font-weight: bold;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.bar b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  color: white;
+  background: var(--active);
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: normal;
+}
+/* Kind-of-work filters */
+.pills,
+.kind-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pills {
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 14px 0 0;
+  padding-bottom: 2px;
+}
+.pills button,
+.kind-filters button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  color: var(--copy);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pills button[aria-pressed="true"],
+.kind-filters button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.pills .tech-chip,
+.kind-filters .tech-chip {
+  color: var(--blue);
+  border-color: var(--blue);
+}
 @container (min-width:601px) {
+  .stage .bar {
+    max-width: min(44cqw, 420px);
+  }
   .stage.dark:after,
   [data-theme="dark"] .stage.dark:after {
     background: linear-gradient(90deg, #0d130e 0, #0d130ef2 24%, #0d130ea0 34%, transparent 42%);
@@ -459,9 +540,13 @@ section > p {
   .stage.dark small {
     color: #9dbaff;
   }
-  .stage.dark .pill {
-    color: #081128;
-    background: #f4f7ff;
+  .stage.dark .bar {
+    color: white;
+    background: #ffffff1f;
+    border-color: #ffffff3d;
+  }
+  .stage.dark .bar small {
+    color: #9dbaff;
   }
 }
 h3 {
@@ -949,24 +1034,19 @@ footer {
     color: var(--blue);
     letter-spacing: 0;
   }
-  .tech-filters {
-    display: flex;
-    align-items: center;
+  .kind-filters {
     justify-content: end;
     flex-wrap: wrap;
     gap: 0.25cqw;
   }
-  .tech-filters button {
-    border-radius: 5em;
-    font-weight: 600;
-    color: var(--copy);
-    padding: 0.44cqw 0.8cqw;
-    font-size: max(13px, 0.81cqw);
-    min-height: 32px;
+  .kind-filters button {
+    padding: 0 0.95cqw;
+    font-size: max(13px, 0.84cqw);
+    min-height: 34px;
+    border-color: transparent;
   }
-  .tech-filters button[aria-pressed="true"] {
-    color: var(--paper);
-    background: var(--ink);
+  .kind-filters .tech-chip {
+    border-color: var(--blue);
   }
   /* 10 columns for the lead card, 5 for each tall pair card, 4 per card on the last row. */
   .project-grid {
@@ -1016,19 +1096,13 @@ footer {
     letter-spacing: -0.06em;
   }
   .brief {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
     color: var(--copy);
     font-size: max(13px, 0.88cqw);
     line-height: 1.35;
-  }
-  .arrow {
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    width: max(26px, 1.9cqw);
-    height: max(26px, 1.9cqw);
-    font-size: max(13px, 1.05cqw);
-    flex-shrink: 0;
   }
   .feature {
     grid-column: span 10;
@@ -1059,17 +1133,7 @@ footer {
     color: white;
     max-width: 24cqw;
     font-size: max(14px, 1cqw);
-  }
-  .feature small {
-    color: #e0ebff;
-  }
-  .feature .arrow {
-    color: #0a1735;
-    background: white;
-    width: max(36px, 2.6cqw);
-    height: max(36px, 2.6cqw);
-    font-size: max(16px, 1.4cqw);
-    border: none;
+    -webkit-line-clamp: 3;
   }
   .feature.dark {
     background: #0d130e;
@@ -1099,27 +1163,13 @@ footer {
   .side .visual img {
     object-position: center bottom;
   }
-  .side small,
-  .compact small {
-    font-size: max(11px, 0.69cqw);
-    letter-spacing: 0.025em;
-  }
-  .side .arrow,
-  .compact .arrow {
-    position: absolute;
-    top: 0.75cqw;
-    right: 0.75cqw;
-    background: #ffffffef;
-    color: #091533;
-    border: none;
-  }
   .compact {
     grid-column: span 4;
     flex-direction: column;
     align-items: stretch;
   }
   .compact .visual {
-    height: 7.6cqw;
+    height: 6.4cqw;
     flex-shrink: 0;
   }
   .compact .card-text {
@@ -1127,8 +1177,11 @@ footer {
     gap: 0.2cqw;
   }
   .compact strong {
-    order: -1;
     font-size: max(16px, 1.12cqw);
+  }
+  .compact .brief {
+    font-size: max(12px, 0.78cqw);
+    line-height: 1.3;
   }
   .filtered .compact {
     grid-column: auto;
@@ -1139,43 +1192,81 @@ footer {
   body:has(.project-dialog[open]) {
     overflow: hidden;
   }
+  html {
+    scrollbar-gutter: stable;
+  }
   .project-dialog {
-    background: var(--paper);
-    color: var(--ink);
-    border: 0;
-    border-radius: 18px;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
     padding: 0;
-    width: min(90%, 720px);
-    max-height: min(88dvh, 800px);
+    border: 0;
+    overflow: hidden;
+    color: var(--ink);
+    background: none;
     font-size: 16px;
   }
-  .project-dialog::backdrop {
-    background: #04102ab5;
+  .project-dialog[open] {
+    display: grid;
+    place-items: center;
   }
-  .project-dialog img {
+  .project-dialog::backdrop {
+    background: none;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: #04102ab8;
+  }
+  .sheet {
+    position: relative;
+    width: min(90%, 720px);
+    max-height: min(88dvh, 800px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    border-radius: 18px;
+    box-shadow: 0 30px 80px #0008;
+  }
+  .media {
+    height: min(300px, 34dvh);
+    background: var(--panel) center / cover no-repeat;
+  }
+  .media img {
+    display: block;
     width: 100%;
-    max-height: 280px;
+    height: 100%;
     object-fit: cover;
   }
   .dialog-body {
-    padding: 20px 28px 28px;
-  }
-  .dialog-body h2 {
-    font-size: 34px;
-  }
-  .dialog-body p {
-    margin: 5px 0 18px;
-    color: var(--copy);
+    padding: 22px 28px 28px;
   }
   .dialog-body small {
-    font-size: 13px;
+    font-size: 12px;
   }
-  .dialog-body .pill {
+  .dialog-body h2 {
+    margin-top: 4px;
+    font-size: 36px;
+  }
+  .dialog-body p {
+    max-width: 56ch;
+    margin: 10px 0 0;
+    color: var(--copy);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .dialog-body .bar {
+    margin-top: 22px;
+    max-width: 480px;
     font-size: 16px;
-    padding: 10px 18px;
   }
   .close {
     position: absolute;
+    z-index: 2;
     right: 14px;
     top: 14px;
     background: white;
@@ -1448,9 +1539,6 @@ footer {
   .letter {
     animation: rise 0.85s var(--e) calc(0.1s + var(--i) * 38ms) backwards;
   }
-  .dot {
-    animation: pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.4s + var(--n) * 38ms) backwards;
-  }
   @keyframes rise {
     from {
       translate: 0 115%;
@@ -1459,12 +1547,6 @@ footer {
   @keyframes unclip {
     to {
       clip-path: inset(-0.5em);
-    }
-  }
-  @keyframes pop {
-    from {
-      scale: 0;
-      translate: 0 0.25em;
     }
   }
   .hero:before {
@@ -1539,12 +1621,26 @@ footer {
       scale 0.15s var(--e);
   }
   .pill,
+  .bar,
   .controls button,
-  .tags button {
+  .tags button,
+  .pills button,
+  .kind-filters button {
     transition:
       scale 0.15s var(--e),
+      translate 0.25s var(--e),
       background-color 0.2s ease,
+      border-color 0.2s ease,
       color 0.2s ease;
+  }
+  .bar b {
+    transition: translate 0.25s var(--e);
+  }
+  .bar:hover b {
+    translate: 2px -2px;
+  }
+  .bar:hover {
+    translate: 0 -1px;
   }
   /* Mobile deck: the card follows the finger, the picture trails behind it */
   .stage {
@@ -1575,7 +1671,7 @@ footer {
   .stage.current > small,
   .stage.current > h3,
   .stage.current > p,
-  .stage.current > .pill {
+  .stage.current > .bar {
     animation: fu 0.7s var(--e) backwards;
   }
   .stage.current > h3 {
@@ -1584,12 +1680,14 @@ footer {
   .stage.current > p {
     animation-delay: 0.12s;
   }
-  .stage.current > .pill {
+  .stage.current > .bar {
     animation-delay: 0.18s;
   }
 }
 @media (hover: none) {
   .pill:active,
+  .bar:active,
+  .pills button:active,
   .controls button:enabled:active,
   .tags button:active,
   .choices button:active {
@@ -1618,9 +1716,6 @@ footer {
   .card-text {
     transition: translate 0.4s var(--e);
   }
-  .arrow {
-    transition: transform 0.35s var(--e);
-  }
   .project-card:before {
     content: "";
     position: absolute;
@@ -1647,12 +1742,54 @@ footer {
   .project-card:hover .card-text {
     translate: 0 -0.2cqw;
   }
-  .project-card:hover .arrow {
-    transform: rotate(45deg);
-  }
 }
 @media (min-width: 1024px) and (hover: none) and (prefers-reduced-motion: no-preference) {
   .project-card:active {
     scale: 0.985;
+  }
+}
+
+/* Detail sheet: the card grows into it and it shrinks back into the card. */
+::view-transition-old(project),
+::view-transition-new(project) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(project) {
+  animation: none;
+}
+::view-transition-new(project) {
+  animation: arrive 0.24s ease-out both;
+}
+:root[data-vt="dialog"]::view-transition-group(project) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--e);
+}
+:root[data-vt="dialog"]::view-transition-group(scrim) {
+  animation-duration: 0.4s;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-dialog.fade[open] .scrim {
+    animation: arrive 0.25s ease-out both;
+  }
+  .project-dialog.fade[open] .sheet {
+    animation: sheet-in 0.35s var(--e) both;
+  }
+  .project-dialog.leaving .scrim {
+    animation: arrive 0.18s ease-in reverse both;
+  }
+  .project-dialog.leaving .sheet {
+    animation: sheet-in 0.18s ease-in reverse both;
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+      scale: 0.98;
+    }
   }
 }
