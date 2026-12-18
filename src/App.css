@@ -151,18 +151,18 @@ header a:hover,
 header button:enabled:hover {
   opacity: 1;
 }
-/* Floating glass dock that elevates when scrolled, with a subtle inset reading-progress hairline. */
+/* Clean flush header at top of page that elevates into a single floating glass pill on scroll. */
 .header-shell {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 50px;
-  padding: 5px 6px 5px 15px;
+  min-height: 48px;
+  padding: 5px 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: transparent;
+  border: 1px solid transparent;
 }
 .header-shell:after {
   content: "";
@@ -180,10 +180,11 @@ header button:enabled:hover {
 }
 :root[data-scrolled] .header-shell,
 header.is-open .header-shell {
+  padding: 5px 7px 5px 16px;
   background: var(--glass);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
-  border-color: var(--line);
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
   box-shadow: var(--dock-shadow);
 }
 :root[data-scrolled] .header-shell:after {
@@ -284,7 +285,7 @@ nav {
   padding: 3px;
   border-radius: 999px;
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   gap: 2px;
 }
 .theme-thumb {
@@ -334,13 +335,13 @@ nav {
   display: none;
 }
 .lang {
-  min-width: 38px;
+  min-width: 36px;
   min-height: 36px;
   height: 36px;
-  padding: 0 11px;
+  padding: 0 10px;
   border-radius: 999px;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--blue);
   font:
     700 12px/1 "Courier New",
@@ -352,7 +353,7 @@ nav {
   justify-content: center;
 }
 .lang:hover {
-  border-color: var(--blue);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .lang-seg {
   display: none;
@@ -365,15 +366,13 @@ nav {
   font-size: 0.92em;
   font-weight: 700;
   border-radius: 999px;
-  background: var(--nav-ind-bg);
-  color: var(--blue);
-  border: 1px solid var(--nav-ind-border);
+  background: var(--active);
+  color: white;
+  border: 0;
   white-space: nowrap;
 }
 .pill:hover {
-  background: var(--active);
-  color: white;
-  border-color: var(--active);
+  filter: brightness(1.08);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--active) 35%, transparent);
 }
 h1,
@@ -908,20 +907,14 @@ footer {
   .header-panel {
     display: contents;
   }
-  .nav-track {
-    padding: 3px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--panel) 88%, transparent);
-    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  }
   nav {
-    gap: 2px;
+    gap: 4px;
   }
   nav a {
     min-width: 0;
-    min-height: 34px;
-    height: 34px;
-    padding: 0 15px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 16px;
     border-radius: 999px;
     color: var(--copy);
     white-space: nowrap;
@@ -943,7 +936,7 @@ footer {
     left: 0;
     top: 50%;
     width: var(--w, 0px);
-    height: 34px;
+    height: 36px;
     border-radius: 999px;
     background: var(--nav-ind-bg);
     box-shadow: inset 0 0 0 1px var(--nav-ind-border);
@@ -957,13 +950,13 @@ footer {
   .header-tools {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     margin-left: auto;
     flex-shrink: 0;
   }
 }
 @container (min-width:1100px) {
-  .nav-track {
+  nav {
     position: absolute;
     left: 50%;
     translate: -50% 0;
@@ -972,7 +965,11 @@ footer {
 @container (max-width:900px) {
   .header-shell {
     border-radius: 16px;
-    min-height: 52px;
+    min-height: 50px;
+    padding: 4px 0;
+  }
+  :root[data-scrolled] .header-shell,
+  header.is-open .header-shell {
     padding: 5px 6px 5px 14px;
   }
   .header-shell:after {
@@ -1074,6 +1071,7 @@ footer {
     padding: 3px;
     border-radius: 12px;
     background: var(--paper);
+    border-color: var(--line);
   }
   .lang-short {
     display: none;
@@ -1267,10 +1265,6 @@ footer {
   header {
     padding: 8px 0 6px;
     font-size: max(13.5px, 0.9cqw);
-  }
-  .header-shell {
-    min-height: 48px;
-    padding: 5px 6px 5px 16px;
   }
   .pill {
     font-size: max(13.5px, 0.9cqw);
@@ -1879,6 +1873,7 @@ footer {
   /* Header */
   .header-shell {
     transition:
+      padding 0.25s var(--e),
       background-color 0.25s ease,
       border-color 0.25s ease,
       box-shadow 0.25s ease;

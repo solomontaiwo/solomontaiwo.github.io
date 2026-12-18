@@ -308,24 +308,22 @@ function Header({ t, language, toggleLanguage, theme, setTheme, active, onNav })
         </a>
 
         <div className="header-panel" id="navigation">
-          <div className="nav-track">
-            <nav aria-label={t.nav.navigation} ref={nav}>
-              <i className="ind" aria-hidden="true" />
-              {sections.map((id) => (
-                <a
-                  key={id}
-                  href={"#" + id}
-                  aria-current={active === id ? "true" : undefined}
-                  onClick={() => {
-                    onNav(id);
-                    setOpen(false);
-                  }}
-                >
-                  {t.nav[id]}
-                </a>
-              ))}
-            </nav>
-          </div>
+          <nav aria-label={t.nav.navigation} ref={nav}>
+            <i className="ind" aria-hidden="true" />
+            {sections.map((id) => (
+              <a
+                key={id}
+                href={"#" + id}
+                aria-current={active === id ? "true" : undefined}
+                onClick={() => {
+                  onNav(id);
+                  setOpen(false);
+                }}
+              >
+                {t.nav[id]}
+              </a>
+            ))}
+          </nav>
 
           <div className="header-tools">
             <div
