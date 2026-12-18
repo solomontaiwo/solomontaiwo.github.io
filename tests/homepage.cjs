@@ -75,7 +75,7 @@ const fs = require("node:fs");
       if (desktop) {
         const cards = page.locator(".project-card");
         const dialog = page.locator(".project-dialog");
-        assert.equal(await cards.count(), 7);
+        assert.equal(await cards.count(), 8);
         assert.equal(await page.locator(".stage").count(), 0);
         const lead = await page.locator(".feature").boundingBox();
         const side = await page.locator(".side").first().boundingBox();
@@ -86,7 +86,7 @@ const fs = require("node:fs");
           .locator(".skill-column")
           .evaluateAll((nodes) => nodes.map((n) => n.offsetTop));
         assert.equal(new Set(columns).size, 1);
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < 8; i++) {
           const card = cards.nth(i);
           await card.click();
           await dialog.waitFor();
@@ -107,18 +107,18 @@ const fs = require("node:fs");
         assert.equal(await cards.count(), 1);
         assert.equal(await cards.locator("strong").innerText(), "Seenary");
         await page.locator(".tech-filters button", { hasText: "Tutti" }).click();
-        assert.equal(await cards.count(), 7);
+        assert.equal(await cards.count(), 8);
         await page.locator("#skills summary").first().click();
         await page.locator(".tags button", { hasText: "Python" }).first().click();
         assert.equal(await cards.locator("strong").innerText(), "Exobabel");
       } else {
         const project = page.locator(".stage h3");
         const choices = page.locator(".choices button");
-        assert.equal(await choices.count(), 7);
-        assert.equal(await project.textContent(), "Go-No-Go");
+        assert.equal(await choices.count(), 8);
+        assert.equal(await project.textContent(), "Miralia");
         await page.locator(".architecture summary").click();
         assert.equal(await page.locator(".info").isVisible(), true);
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < 8; i++) {
           await choices.nth(i).click();
           assert.equal(await choices.nth(i).getAttribute("aria-pressed"), "true");
           await page.locator(".stage img").evaluate((img) => img.decode());
@@ -126,7 +126,7 @@ const fs = require("node:fs");
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         }
         await page.locator(".controls button").last().click();
-        assert.equal(await project.textContent(), "Go-No-Go");
+        assert.equal(await project.textContent(), "Miralia");
         if ([390, 669, 871].includes(width)) {
           const session = await page.context().newCDPSession(page);
           await page.locator(".stage").scrollIntoViewIfNeeded();
@@ -142,7 +142,7 @@ const fs = require("node:fs");
               touchPoints: type === "touchEnd" ? [] : [{ x: x + w / 2 - offset, y: y + 45 }],
             });
           }
-          assert.equal(await project.textContent(), "Ducat");
+          assert.equal(await project.textContent(), "Go-No-Go");
         }
         await page.locator(".architecture summary").click();
         await page.locator("#skills summary").last().click();
@@ -153,7 +153,7 @@ const fs = require("node:fs");
         await filter.selectOption("Spring Boot");
         assert.equal(await project.textContent(), "Seenary");
         await filter.selectOption("");
-        assert.equal(await choices.count(), 7);
+        assert.equal(await choices.count(), 8);
       }
       await page.locator(".copy-btn").click();
       await page.getByText("Indirizzo copiato", { exact: true }).waitFor();

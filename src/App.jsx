@@ -7,6 +7,19 @@ import "./App.css";
 
 const projectCatalog = [
   {
+    id: "miralia",
+    sortDate: "2026-12-17",
+    image: "/images/projects/miralia/miralia.webp",
+    featureImage: "/images/projects/miralia/miralia-feature.webp",
+    light: true,
+    link: "https://miralia-5p6.pages.dev/",
+    hostLabel: "pages.dev",
+    tech: ["React Native", "Expo", "TypeScript", "Supabase", "Cloudflare", "CI/CD"],
+    groups: ["frontend", "backend", "cloud"],
+    status: "live",
+    featured: true,
+  },
+  {
     id: "goNoGo",
     sortDate: "2026-11-15",
     image: "/images/projects/go-no-go/go-no-go.webp",
@@ -15,7 +28,6 @@ const projectCatalog = [
     tech: ["Three.js", "Node.js", "PostgreSQL", "NASA GMAT", "Azure", "CI/CD"],
     groups: ["backend", "cloud"],
     status: "live",
-    featured: true,
   },
   {
     id: "ducat",
@@ -355,20 +367,20 @@ function DesktopProjects({ t, skill, filter, open }) {
           const kind = skill ? "compact" : p.featured ? "feature" : i < 3 ? "side" : "compact";
           return (
             <button
-              className={"project-card " + kind}
+              className={"project-card " + kind + (kind === "feature" && p.light ? " light" : "")}
               key={p.id}
               onClick={() => open(p)}
               aria-label={text.title + " — " + t.projects.detailsCta}
             >
               <span className="visual">
                 <img
-                  src={kind === "feature" ? p.image : projectImage(p, 720)}
+                  src={kind === "feature" ? p.featureImage || p.image : projectImage(p, 720)}
                   alt=""
                   loading={kind === "compact" ? "lazy" : "eager"}
                 />
               </span>
               <span className="card-text">
-                <small>{p.tech.slice(0, kind === "side" ? 2 : 3).join(" / ")}</small>
+                <small>{p.tech.slice(0, kind === "side" || (kind === "feature" && p.light) ? 2 : 3).join(" / ")}</small>
                 <strong>{text.shortTitle || text.title}</strong>
                 {kind !== "compact" && <span className="brief">{text.desktopBrief || text.brief}</span>}
               </span>

@@ -98,6 +98,20 @@ export const translations = {
           outcome:
             "Missioni cooperative fino a 4 partecipanti con simulazione completa dal payload alla finestra di lancio.",
         },
+        miralia: {
+          desktopBrief: "Un'opera d'arte al giorno, su web, iOS e Android.",
+          brief: "Impara a guardare l'arte: un'opera al giorno, dettagli da scoprire e quiz.",
+          title: "Miralia",
+          subtitle: "Web · iOS · Android",
+          description:
+            "App per imparare a guardare davvero un'opera d'arte: ogni giorno un dipinto, una scultura o una stampa con la sua storia, dettagli da esplorare con lo zoom e domande che allenano l'occhio. Catalogo di oltre 4.000 opere da The Met, Cleveland, National Gallery of Art e Wikidata, in otto lingue.",
+          challenge:
+            "Far sentire l'esperienza di un museo su schermi molto diversi, con un catalogo ampio, immagini ad alta risoluzione e un profilo che segue l'utente tra i dispositivi, anche senza account.",
+          architecture:
+            "Un'unica base TypeScript con Expo, Expo Router e React Native Web per web, iOS e Android. Account con codice via email, sincronizzazione e catalogo su Supabase con Row Level Security; web su Cloudflare Pages, widget per la schermata Home e uso offline. CI su GitHub Actions con controlli di tipo, test e build.",
+          outcome:
+            "Web app live con 4.104 opere, quiz giornaliero, percorsi guidati e serie giornaliera, in otto lingue. Esportazioni iOS e Android verificate a ogni modifica.",
+        },
         ducat: {
           desktopBrief: "Spese e budget su web, mobile e desktop.",
           brief: "Registra le spese anche offline e controlla quanto resta del budget.",
@@ -202,7 +216,7 @@ export const translations = {
           title: "Frontend & Product",
           summary: "Interfacce web reattive, applicazioni desktop/mobile e grafica interattiva.",
           core: ["TypeScript", "React", "Next.js", "Angular"],
-          secondary: ["JavaScript", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
+          secondary: ["JavaScript", "React Native", "Expo", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
         },
         {
           id: "dataAi",
@@ -371,6 +385,20 @@ export const translations = {
           outcome:
             "Cooperative missions for up to 4 players simulating every phase from payload selection to launch window.",
         },
+        miralia: {
+          desktopBrief: "One work of art a day, on web, iOS and Android.",
+          brief: "Learn to look at art: one work a day, details to discover and quizzes.",
+          title: "Miralia",
+          subtitle: "Web · iOS · Android",
+          description:
+            "App for learning to really look at a work of art: each day a painting, sculpture or print with its story, details to explore with zoom and questions that train your eye. A catalogue of over 4,000 works from The Met, Cleveland, the National Gallery of Art and Wikidata, in eight languages.",
+          challenge:
+            "Bring a museum visit to very different screens, with a large catalogue, high-resolution images and a profile that follows the user across devices, even without an account.",
+          architecture:
+            "A single TypeScript codebase with Expo, Expo Router and React Native Web for web, iOS and Android. Email-code accounts, sync and catalogue on Supabase with Row Level Security; web on Cloudflare Pages, Home Screen widgets and offline use. CI on GitHub Actions with type checks, tests and builds.",
+          outcome:
+            "Live web app with 4,104 works, a daily quiz, guided trails and streaks, in eight languages. iOS and Android exports verified on every change.",
+        },
         ducat: {
           desktopBrief: "Expenses and budgets across devices.",
           brief: "Track expenses offline and check your remaining budget.",
@@ -475,7 +503,7 @@ export const translations = {
           title: "Frontend & Product",
           summary: "Reactive web interfaces, cross-platform desktop/mobile apps, and interactive UI.",
           core: ["TypeScript", "React", "Next.js", "Angular"],
-          secondary: ["JavaScript", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
+          secondary: ["JavaScript", "React Native", "Expo", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
         },
         {
           id: "dataAi",
