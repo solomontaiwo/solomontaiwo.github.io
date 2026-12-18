@@ -173,6 +173,7 @@ const fs = require("node:fs");
       await page.locator("html[data-theme=dark]").waitFor();
       await page.emulateMedia({ colorScheme: "light" });
       await page.locator("html[data-theme=light]").waitFor();
+      if (!(await page.locator(".lang").isVisible())) await page.locator(".menu").tap();
       await page.locator(".lang").click();
       await page.locator("input[value=dark]").check();
       await page.reload({ waitUntil: "load" });
@@ -181,9 +182,11 @@ const fs = require("node:fs");
       assert.doesNotMatch(await page.locator("#about").innerText(), /Languages|Native/i);
       assert.match(await page.locator("#about").innerText(), /Computer Engineering/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if (!(await page.locator(".lang").isVisible())) await page.locator(".menu").tap();
       await page.locator(".lang").click();
       await page.locator("input[value=system]").check();
       assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+      if (await page.locator(".menu[aria-expanded=true]").isVisible()) await page.locator(".menu").tap();
 
       // Images loaded & contact mailto valid
       const broken = await page.locator("img:visible").evaluateAll(async (images) => {

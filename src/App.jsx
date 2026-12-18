@@ -241,10 +241,16 @@ const kinds = ["product", "tool", "experiment"];
 const matching = (skill, kind) =>
   projectCatalog.filter((p) => (!skill || projectMatchesSkill(p, skill)) && (!kind || p.kind === kind));
 
+const themeNames = Object.keys(themes);
+
 function Header({ t, language, toggleLanguage, theme, setTheme, active, onNav }) {
   const [open, setOpen] = useState(false);
   const menu = useRef(null);
   const nav = useRef(null);
+  const themeIdx = Math.max(0, themeNames.indexOf(theme));
+  const [firstName, ...restName] = t.hero.name.split(" ");
+  const lastName = restName.join(" ");
+
   useLayoutEffect(() => {
     const list = nav.current;
     function place() {
@@ -279,69 +285,124 @@ function Header({ t, language, toggleLanguage, theme, setTheme, active, onNav })
   }, [open]);
   return (
     <header
+      className={open ? "is-open" : undefined}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <button
-        ref={menu}
-        className="menu"
-        aria-label={t.nav.menu}
-        aria-expanded={open}
-        aria-controls="navigation"
-        onClick={() => setOpen(!open)}
-      >
-        ☰　Menu
-      </button>
-      <nav id="navigation" aria-label={t.nav.navigation} ref={nav}>
-        <i className="ind" aria-hidden="true" />
-        {sections.map((id) => (
+      <div className="header-shell">
+        <a
+          className="brand"
+          href="#home"
+          aria-label={t.hero.name}
+          onClick={() => {
+            onNav("");
+            setOpen(false);
+          }}
+        >
+          <span className="brand-dot" aria-hidden="true" />
+          <span className="brand-text">
+            {firstName}
+            {lastName && <span className="brand-last"> {lastName}</span>}
+          </span>
+        </a>
+
+        <div className="header-panel" id="navigation">
+          <div className="nav-track">
+            <nav aria-label={t.nav.navigation} ref={nav}>
+              <i className="ind" aria-hidden="true" />
+              {sections.map((id) => (
+                <a
+                  key={id}
+                  href={"#" + id}
+                  aria-current={active === id ? "true" : undefined}
+                  onClick={() => {
+                    onNav(id);
+                    setOpen(false);
+                  }}
+                >
+                  {t.nav[id]}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div className="header-tools">
+            <div
+              className="themes"
+              role="radiogroup"
+              aria-label={t.nav.theme}
+              style={{ "--tidx": themeIdx }}
+            >
+              <i className="theme-thumb" aria-hidden="true" />
+              {Object.entries(themes).map(([name, Icon]) => {
+                const label = t.nav["theme" + name[0].toUpperCase() + name.slice(1)];
+                return (
+                  <label key={name} title={label}>
+                    <input
+                      type="radio"
+                      name="theme"
+                      value={name}
+                      aria-label={label}
+                      checked={theme === name}
+                      onChange={(e) => {
+                        const { clientX, clientY, detail } = e.nativeEvent;
+                        const box = e.target.getBoundingClientRect();
+                        setTheme(
+                          name,
+                          detail
+                            ? { x: clientX, y: clientY }
+                            : { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+                        );
+                      }}
+                    />
+                    <Icon aria-hidden="true" />
+                    <span className="theme-label">{label}</span>
+                  </label>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="lang"
+              aria-label={t.nav.languageLabel}
+              onClick={toggleLanguage}
+            >
+              <span className="lang-short" aria-hidden="true">
+                {language === "it" ? "EN" : "IT"}
+              </span>
+              <span className="lang-seg" aria-hidden="true">
+                <span data-active={language === "it" ? "" : undefined}>IT</span>
+                <span data-active={language === "en" ? "" : undefined}>EN</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="header-actions">
           <a
-            key={id}
-            href={"#" + id}
-            aria-current={active === id ? "true" : undefined}
+            className="pill"
+            href="#contact"
             onClick={() => {
-              onNav(id);
+              onNav("contact");
               setOpen(false);
             }}
           >
-            {t.nav[id]}
+            {t.nav.cta} ↗
           </a>
-        ))}
-      </nav>
-      <div className="themes" role="radiogroup" aria-label={t.nav.theme}>
-        {Object.entries(themes).map(([name, Icon]) => {
-          const label = t.nav["theme" + name[0].toUpperCase() + name.slice(1)];
-          return (
-            <label key={name} title={label}>
-              <input
-                type="radio"
-                name="theme"
-                value={name}
-                aria-label={label}
-                checked={theme === name}
-                onChange={(e) => {
-                  const { clientX, clientY, detail } = e.nativeEvent;
-                  const box = e.target.getBoundingClientRect();
-                  setTheme(
-                    name,
-                    detail
-                      ? { x: clientX, y: clientY }
-                      : { x: box.left + box.width / 2, y: box.top + box.height / 2 },
-                  );
-                }}
-              />
-              <Icon aria-hidden="true" />
-            </label>
-          );
-        })}
+          <button
+            ref={menu}
+            type="button"
+            className="menu"
+            aria-label={t.nav.menu}
+            aria-expanded={open}
+            aria-controls="navigation"
+            onClick={() => setOpen(!open)}
+          >
+            <span className="menu-lines" aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      <button className="lang" aria-label={t.nav.languageLabel} onClick={toggleLanguage}>
-        {language === "it" ? "EN" : "IT"}
-      </button>
-      <a className="pill" href="#contact" onClick={() => onNav("contact")}>
-        {t.nav.cta} ↗
-      </a>
     </header>
   );
 }
