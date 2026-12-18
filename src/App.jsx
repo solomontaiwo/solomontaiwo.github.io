@@ -386,7 +386,7 @@ function Header({ t, language, toggleLanguage, theme, setTheme, active, onNav })
               setOpen(false);
             }}
           >
-            {t.nav.cta} ↗
+            {t.nav.cta} <ArrowUpRight />
           </a>
           <button
             ref={menu}
@@ -409,7 +409,8 @@ function projectImage(project, width) {
   return project.image.replace(/\.webp$/, "-" + width + ".webp");
 }
 
-const desktopQuery = window.matchMedia("(min-width: 1024px)");
+/* From the foldable inner display up the sheet grows out of its card; on phones it rises as a bottom sheet. */
+const wideQuery = window.matchMedia("(min-width: 640px)");
 
 const lowEnd = () => navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
 const canMorph = () => !reducedMotion() && !lowEnd();
@@ -459,6 +460,15 @@ function playSheet(dialog, card, closing) {
   return moving.finished;
 }
 
+/* Same stroke arrow everywhere, instead of the ↗ glyph that some systems draw as an emoji. */
+function ArrowUpRight() {
+  return (
+    <svg className="arrow-ne" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
+    </svg>
+  );
+}
+
 /* One tappable bar that invites people to open the live project. */
 function LinkBar({ project, item }) {
   return (
@@ -467,7 +477,9 @@ function LinkBar({ project, item }) {
         <small>{item.cta}</small>
         <span>{item.action}</span>
       </span>
-      <b aria-hidden="true">↗</b>
+      <b aria-hidden="true">
+        <ArrowUpRight />
+      </b>
     </a>
   );
 }
@@ -512,6 +524,7 @@ function ProjectDialog({ detail, t, close }) {
     >
       <div className="scrim" onClick={requestClose} />
       <div className="sheet">
+        <span className="grip" aria-hidden="true" />
         <button className="close" aria-label={t.projects.close} onClick={requestClose}>
           ×
         </button>
@@ -522,6 +535,11 @@ function ProjectDialog({ detail, t, close }) {
           <small>{t.projects.kindOne[project.kind]}</small>
           <h2 id="project-title">{item.title}</h2>
           <p>{item.description}</p>
+          <ul className="stack" aria-label="Stack">
+            {project.tech.map((tech) => (
+              <li key={tech}>{tech}</li>
+            ))}
+          </ul>
           <LinkBar project={project} item={item} />
         </div>
       </div>
@@ -567,7 +585,9 @@ function Groups({ t, skill, kind, apply, className }) {
   );
 }
 
-function DesktopProjects({ t, skill, kind, apply, open }) {
+/* One layout for every screen: a lead card, a tall partner and a bento of the rest.
+   The grid reflows by container width (phone list, foldable two-column, desktop 12-column). */
+function ProjectGrid({ t, skill, kind, apply, open }) {
   const projects = matching(skill, kind);
   const filtered = skill || kind;
   return (
@@ -584,7 +604,7 @@ function DesktopProjects({ t, skill, kind, apply, open }) {
       <div className={"project-grid" + (filtered ? " filtered" : "")} data-rv="">
         {projects.map((p, i) => {
           const text = t.projects.items[p.id];
-          const shape = filtered ? "compact" : p.featured ? "feature" : i < 3 ? "side" : "compact";
+          const shape = filtered ? "compact" : p.featured ? "feature" : i === 1 || i === 2 ? "side" : "compact";
           const src =
             shape === "feature"
               ? p.featureImage || p.image
@@ -602,213 +622,25 @@ function DesktopProjects({ t, skill, kind, apply, open }) {
               onClick={(e) => open(p, e.currentTarget)}
             >
               <span className="visual">
-                <img src={src} alt="" loading={shape === "compact" ? "lazy" : "eager"} />
+                {shape === "feature" && p.featureImage ? (
+                  <picture>
+                    <source media="(min-width: 640px)" srcSet={p.featureImage} />
+                    <img src={projectImage(p, 720)} alt="" />
+                  </picture>
+                ) : (
+                  <img src={src} alt="" loading={i > 2 ? "lazy" : "eager"} decoding="async" />
+                )}
               </span>
               <span className="card-text">
+                <em className="kind">{t.projects.kindOne[p.kind]}</em>
                 <strong>{text.shortTitle || text.title}</strong>
-                <span className="brief">{text.desktopBrief || text.brief}</span>
+                <span className="brief">{shape === "feature" ? text.brief : text.desktopBrief || text.brief}</span>
+                <span className="stack" aria-hidden="true">
+                  {p.tech.slice(0, shape === "feature" ? 4 : 3).map((tech) => (
+                    <i key={tech}>{tech}</i>
+                  ))}
+                </span>
               </span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function Slide({ project, item, t, offset, current }) {
-  const image = (
-    <img
-      {...imageProps(project, "(max-width:1280px) 90vw,1152px")}
-      alt=""
-      draggable={false}
-      fetchPriority={current ? "high" : undefined}
-    />
-  );
-  return (
-    <div
-      className={"stage" + (project.dark ? " dark" : "") + (current ? " current" : "")}
-      style={{ "--o": offset }}
-      aria-hidden={current ? undefined : true}
-      inert={current ? undefined : ""}
-    >
-      <div className="shot">
-        {project.featureImage ? (
-          <picture>
-            <source media="(min-width: 601px)" srcSet={project.featureImage} />
-            {image}
-          </picture>
-        ) : (
-          image
-        )}
-      </div>
-      <small>{t.projects.kindOne[project.kind]}</small>
-      <h3 className={item.title.length > 12 ? "long" : ""}>{item.title}</h3>
-      <p>{item.brief}</p>
-      <LinkBar project={project} item={item} />
-    </div>
-  );
-}
-
-function Projects({ t, skill, kind, apply, selected, select }) {
-  const projects = matching(skill, kind);
-  const project = projects.find((p) => p.id === selected) || projects[0];
-  const index = projects.indexOf(project);
-  const item = t.projects.items[project.id];
-  const count = projects.length;
-  const deck = useRef(null);
-  const gesture = useRef(null);
-  const settle = useRef(0);
-  const rail = useRef(null);
-  const around = (delta) => projects[(index + delta + count) % count];
-  useEffect(() => {
-    const container = rail.current;
-    const active = container.querySelector("[aria-pressed=true]");
-    const x = active.offsetLeft;
-    if (x < container.scrollLeft || x + active.offsetWidth > container.scrollLeft + container.clientWidth)
-      container.scrollLeft = x - (container.clientWidth - active.offsetWidth) / 2;
-  }, [project.id, skill, kind]);
-  useEffect(() => () => clearTimeout(settle.current), []);
-  function moving() {
-    deck.current.classList.add("moving");
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => deck.current?.classList.remove("moving"), 750);
-  }
-  /* The deck grows or shrinks to the new card instead of jumping. */
-  function resize(change) {
-    const el = deck.current;
-    const from = el.offsetHeight;
-    change();
-    const to = el.offsetHeight;
-    clearTimeout(el.tween);
-    if (reducedMotion() || Math.abs(from - to) < 2) return;
-    el.classList.add("tween");
-    el.style.transition = "none";
-    el.style.height = from + "px";
-    void el.offsetHeight;
-    el.style.transition = "height 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)";
-    el.style.height = to + "px";
-    el.tween = setTimeout(() => {
-      el.classList.remove("tween");
-      el.style.transition = el.style.height = "";
-    }, 520);
-  }
-  /* With only two projects the other card waits on the side it will arrive from. */
-  function commit(delta, dragged) {
-    const el = deck.current;
-    if (count === 2) {
-      if (!dragged) {
-        el.classList.add("drag");
-        el.style.setProperty("--side", delta);
-        void el.offsetWidth;
-        el.classList.remove("drag");
-      }
-      el.style.setProperty("--side", -delta);
-    }
-    moving();
-    resize(() => flushSync(() => select(around(delta).id)));
-  }
-  function jump(id) {
-    moving();
-    resize(() => flushSync(() => select(id)));
-  }
-  function down(e) {
-    if (count < 2 || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("a")) return;
-    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, speed: 0, at: e.timeStamp, locked: false };
-  }
-  function move(e) {
-    const g = gesture.current;
-    if (g?.id !== e.pointerId) return;
-    const el = deck.current;
-    const dx = e.clientX - g.x;
-    if (!g.locked) {
-      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return;
-      g.locked = true;
-      el.setPointerCapture(e.pointerId);
-      el.classList.add("drag");
-      clearTimeout(settle.current);
-      el.classList.add("moving");
-    }
-    const width = el.clientWidth;
-    const next = Math.max(-width, Math.min(width, dx));
-    if (e.timeStamp > g.at) g.speed = (next - g.dx) / (e.timeStamp - g.at);
-    g.dx = next;
-    g.at = e.timeStamp;
-    if (count === 2) el.style.setProperty("--side", next < 0 ? 1 : -1);
-    el.style.setProperty("--dx", next + "px");
-  }
-  function release(e, cancelled) {
-    const g = gesture.current;
-    if (g?.id !== e.pointerId) return;
-    gesture.current = null;
-    if (!g.locked) return;
-    const el = deck.current;
-    const far = Math.abs(g.dx) > Math.min(el.clientWidth * 0.22, 64);
-    const flick = Math.abs(g.speed) > 0.45 && Math.abs(g.dx) > 24 && Math.sign(g.speed) === Math.sign(g.dx);
-    el.classList.remove("drag");
-    el.style.setProperty("--dx", "0px");
-    if (!cancelled && (far || flick)) {
-      commit(g.dx < 0 ? 1 : -1, true);
-    } else moving();
-  }
-  const slides = (
-    count === 1
-      ? [[project, 0]]
-      : count === 2
-        ? [[project, 0], [around(1), "var(--side)"]]
-        : [[around(-1), -1], [project, 0], [around(1), 1]]
-  ).sort((a, b) => projects.indexOf(a[0]) - projects.indexOf(b[0]));
-  return (
-    <section id="projects" tabIndex={-1}>
-      <div className="row">
-        <h2 data-rv="">{t.nav.projects}</h2>
-        <div className="controls rv" data-rv="">
-          <small>
-            {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-          </small>
-          <button
-            aria-label={t.projects.previous}
-            disabled={count === 1}
-            onClick={() => commit(-1, false)}
-          >
-            ←
-          </button>
-          <button aria-label={t.projects.next} disabled={count === 1} onClick={() => commit(1, false)}>
-            →
-          </button>
-        </div>
-      </div>
-      <Groups {...{ t, skill, kind, apply }} className="pills rv" />
-      <div
-        className="deck rv"
-        data-rv=""
-        ref={deck}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={(e) => release(e, false)}
-        onPointerCancel={(e) => release(e, true)}
-      >
-        {slides.map(([p, offset]) => (
-          <Slide
-            key={p.id}
-            project={p}
-            item={t.projects.items[p.id]}
-            t={t}
-            offset={offset}
-            current={p === project}
-          />
-        ))}
-      </div>
-      <div className="sr" aria-live="polite">
-        {item.title}
-      </div>
-      <div className="choices rv" data-rv="" ref={rail}>
-        {projects.map((p) => {
-          const text = t.projects.items[p.id];
-          return (
-            <button key={p.id} aria-pressed={p.id === project.id} onClick={() => jump(p.id)}>
-              <img src={projectImage(p, 180)} alt="" loading="lazy" decoding="async" />
-              {text.shortTitle || text.title}
             </button>
           );
         })}
@@ -818,16 +650,16 @@ function Projects({ t, skill, kind, apply, selected, select }) {
 }
 
 const skillIcons = { backend: FiCode, frontend: FiLayout, dataAi: FiDatabase, cloud: FiCloud };
-function Skills({ t, filter, desktop }) {
+function Skills({ t, filter }) {
   function tags(names) {
     return (
       <div className="tags">
         {names.map((k) => {
           const count = matching(k).length;
           return count ? (
-            <button key={k} onClick={() => filter(k)}>
+            <button key={k} onClick={() => filter(k)} title={t.projects.usedWith.replace("{tech}", k)}>
               {k}
-              {!desktop && " (" + count + ")"} ↗
+              <i aria-hidden="true">{count}</i>
             </button>
           ) : (
             <span key={k}>{k}</span>
@@ -838,36 +670,32 @@ function Skills({ t, filter, desktop }) {
   }
   return (
     <section id="skills" tabIndex={-1}>
-      <h2 data-rv="">{t.skills.title}</h2>
-      {!desktop && <p>{t.skills.subtitle}</p>}
-      {t.skills.groups.map((group, i) => {
-        const Icon = skillIcons[group.id];
-        if (desktop)
+      <div className="section-head">
+        <h2 data-rv="">{t.skills.title}</h2>
+        <p>{t.skills.subtitle}</p>
+      </div>
+      <div className="skill-grid">
+        {t.skills.groups.map((group, i) => {
+          const Icon = skillIcons[group.id];
           return (
             <div className="skill-column rv" data-rv="" style={{ "--i": i }} key={group.id}>
-              <Icon aria-hidden="true" />
+              <div className="skill-head">
+                <Icon aria-hidden="true" />
+                <small>0{i + 1}</small>
+              </div>
               <h3>{group.title}</h3>
+              <p>{group.summary}</p>
               {tags(group.core)}
               <details>
-                <summary>{t.skills.more}</summary>
+                <summary>
+                  {t.skills.more} <span>+{group.secondary.length}</span>
+                </summary>
                 {tags(group.secondary)}
               </details>
             </div>
           );
-        return (
-          <details className="rv" data-rv="" key={group.id}>
-            <summary>
-              <small>0{i + 1}</small>
-              <span>
-                {group.title}
-                <b>{group.core.join(" · ")}</b>
-              </span>
-            </summary>
-            <p>{group.summary}</p>
-            {tags([...group.core, ...group.secondary])}
-          </details>
-        );
-      })}
+        })}
+      </div>
     </section>
   );
 }
@@ -887,19 +715,10 @@ export default function App() {
     } catch {}
     return "system";
   });
-  const [desktop, setDesktop] = useState(desktopQuery.matches);
   const [detail, setDetail] = useState(null);
-  useEffect(() => {
-    function resize() {
-      setDesktop(desktopQuery.matches);
-      if (!desktopQuery.matches) setDetail(null);
-    }
-    desktopQuery.addEventListener("change", resize);
-    return () => desktopQuery.removeEventListener("change", resize);
-  }, []);
   /* Warm the detail pictures in idle time so opening a project never shows an empty image. */
   useEffect(() => {
-    if (!desktop || navigator.connection?.saveData) return;
+    if (navigator.connection?.saveData) return;
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
     const handles = projectCatalog.map((p, i) =>
       idle(() => {
@@ -911,14 +730,15 @@ export default function App() {
       }, { timeout: 4000 + i * 300 }),
     );
     return () => handles.forEach((h) => (window.cancelIdleCallback || clearTimeout)(h));
-  }, [desktop]);
-  /* On desktop the card grows into the detail sheet. */
+  }, []);
+  /* Wide screens grow the card into the detail sheet; phones get a bottom sheet. */
   function openProject(project, card) {
-    select(project.id);
-    if (!desktop) return;
-    setDetail({ project, morph: !!card && canMorph(), placeholder: card?.querySelector("img")?.currentSrc });
+    setDetail({
+      project,
+      morph: !!card && wideQuery.matches && canMorph(),
+      placeholder: card?.querySelector("img")?.currentSrc,
+    });
   }
-  const [selected, select] = useState(projectCatalog[0].id);
   const [skill, setSkill] = useState("");
   const [kind, setKind] = useState("");
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -1059,13 +879,11 @@ export default function App() {
       },
     );
   }
-  /* Picks a kind of work or a technology; on desktop the cards morph into the new layout. */
+  /* Picks a kind of work or a technology; the cards morph into the new layout. */
   function apply(nextSkill, nextKind, animate = true) {
     const update = () => {
       setSkill(nextSkill);
       setKind(nextKind);
-      const results = matching(nextSkill, nextKind);
-      if (!results.some((p) => p.id === selected)) select(results[0].id);
     };
     /* Cards and everything below them get names so they glide to their new position. */
     const names = new Map([
@@ -1082,7 +900,7 @@ export default function App() {
         document.querySelector(selector).style.viewTransitionName = name;
       });
     };
-    if (!animate || !desktop || (nextSkill === skill && nextKind === kind) || !document.querySelector(".project-grid")) update();
+    if (!animate || (nextSkill === skill && nextKind === kind) || !document.querySelector(".project-grid")) update();
     else
       viewTransition("filter", update, {
         prepare: mark,
@@ -1152,39 +970,57 @@ export default function App() {
       />
       <main id="main">
         <div className="hero">
-          <small>Full stack engineer</small>
-          <span className="available">{t.hero.badge}</span>
-          <h1 aria-label={t.hero.name}>
-            {t.hero.name.split(" ").map((word, w, words) => (
-              <React.Fragment key={w}>
-                <span className="word" aria-hidden="true">
-                  {[...word].map((letter, i) => (
-                    <span
-                      className="mask"
-                      key={i}
-                      style={{ "--i": words.slice(0, w).join(" ").length + (w ? 1 : 0) + i }}
-                    >
-                      <span className="letter">{letter}</span>
-                    </span>
-                  ))}
-                </span>
-                {w < words.length - 1 && " "}
-              </React.Fragment>
+          <div className="hero-main">
+            <div className="hero-meta">
+              <small>{t.hero.role}</small>
+              <span className="available">{t.hero.badge}</span>
+            </div>
+            <h1 aria-label={t.hero.name}>
+              {t.hero.name.split(" ").map((word, w, words) => (
+                <React.Fragment key={w}>
+                  <span className="word" aria-hidden="true">
+                    {[...word].map((letter, i) => (
+                      <span
+                        className="mask"
+                        key={i}
+                        style={{ "--i": words.slice(0, w).join(" ").length + (w ? 1 : 0) + i }}
+                      >
+                        <span className="letter">{letter}</span>
+                      </span>
+                    ))}
+                  </span>
+                  {w < words.length - 1 && " "}
+                </React.Fragment>
+              ))}
+            </h1>
+            <p className="headline">
+              {t.hero.headline.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
+            <p className="lede">{t.hero.description}</p>
+            <div className="hero-cta">
+              <a className="pill" href="#projects" onClick={() => choose("projects")}>
+                {t.hero.primaryCta} <span aria-hidden="true">↓</span>
+              </a>
+              <button className="ghost" onClick={copyEmail} aria-live="polite">
+                {copied ? t.hero.emailCopied : t.hero.copyEmail}
+              </button>
+            </div>
+          </div>
+          <ul className="focus" aria-label={t.skills.eyebrow}>
+            {t.hero.focusItems.map((item, i) => (
+              <li key={item.label} style={{ "--i": i }}>
+                <small>0{i + 1}</small>
+                <strong>{item.label}</strong>
+                <span>{item.value}</span>
+              </li>
             ))}
-          </h1>
-          <p>{t.hero.description}</p>
-          <a className="link" href="#projects">
-            {t.hero.primaryCta}　↓
-          </a>
+          </ul>
         </div>
-        {desktop ? (
-          <DesktopProjects {...{ t, skill, kind, apply }} open={openProject} />
-        ) : (
-          <Projects {...{ t, skill, kind, apply, selected, select }} />
-        )}
+        <ProjectGrid {...{ t, skill, kind, apply }} open={openProject} />
         {detail && <ProjectDialog detail={detail} t={t} close={() => setDetail(null)} />}
         <Skills
-          desktop={desktop}
           t={t}
           filter={(k) => {
             apply(k, "", false);
@@ -1194,12 +1030,12 @@ export default function App() {
         <div className="pair">
           <section id="about" tabIndex={-1}>
             <h2 data-rv="">{t.nav.about}</h2>
-            {desktop && <h3>{t.about.title}</h3>}
+            <h3>{t.about.title}</h3>
             <p>{t.about.intro}</p>
             <small>{t.about.educationTitle}</small>
             <div className="education">
-              {t.about.education.map((entry) => (
-                <div className="rv" data-rv="" style={{ "--i": t.about.education.indexOf(entry) }} key={entry.degree}>
+              {t.about.education.map((entry, i) => (
+                <div className="rv" data-rv="" style={{ "--i": i }} key={entry.degree}>
                   <strong>{entry.degree}</strong>
                   <p>{entry.detail}</p>
                 </div>
@@ -1207,17 +1043,16 @@ export default function App() {
             </div>
           </section>
           <section id="contact" tabIndex={-1}>
-            <small>{t.nav.contact}</small>
-            <h2 data-rv="">{desktop ? t.nav.contact : t.contact.closingTitle}</h2>
-            {desktop && <h3>{t.contact.closingTitle}</h3>}
-            {desktop && <p>{t.contact.closingSubtitle}</p>}
+            <h2 data-rv="">{t.nav.contact}</h2>
+            <h3>{t.contact.closingTitle}</h3>
+            <p>{t.contact.closingSubtitle}</p>
             <a className="email" href={"mailto:" + t.contact.emailValue}>
-              {t.contact.emailValue} ↗
+              {t.contact.emailValue} <ArrowUpRight />
             </a>
             <div className="social rv" data-rv="">
               {socialLinks.map((link) => (
                 <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer">
-                  {link.label} ↗
+                  {link.label} <ArrowUpRight />
                 </a>
               ))}
               <button className="copy-btn" onClick={copyEmail} aria-live="polite">

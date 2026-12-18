@@ -21,15 +21,17 @@ const fs = require("node:fs");
       [1280, 720],
       [1024, 960],
       [1023, 768],
+      [951, 585],
       [871, 547],
       [768, 960],
       [669, 951],
       [430, 932],
       [390, 844],
+      [382, 580],
       [375, 667],
       [320, 568],
     ]) {
-      const mobile = width <= 720;
+      const mobile = width < 640;
       const page = await browser.newPage({
         viewport: { width, height },
         hasTouch: true,
@@ -72,103 +74,73 @@ const fs = require("node:fs");
       await page.locator('nav a[href="#about"]').tap();
       assert.equal(new URL(page.url()).hash, "#about");
       const desktop = width >= 1024;
+      const cards = page.locator(".project-card");
+      const dialog = page.locator(".project-dialog");
+      const visibleTag = (name) => page.locator(".tags button >> visible=true", { hasText: name }).first();
+      assert.equal(await cards.count(), 8);
+      assert.equal(await page.locator(".stage, .deck, .choices").count(), 0, "one grid on every screen");
+      assert.equal(await page.locator(".focus li").count(), 3, "focus areas rendered");
+      assert.equal(await page.locator(".headline span").count(), 2, "headline rendered");
+      assert.equal(await page.locator(".skill-column").count(), 4);
+      assert.equal(await cards.first().locator("strong").innerText(), "Miralia");
+      const lead = await page.locator(".feature").boundingBox();
       if (desktop) {
-        const cards = page.locator(".project-card");
-        const dialog = page.locator(".project-dialog");
-        assert.equal(await cards.count(), 8);
-        assert.equal(await page.locator(".stage").count(), 0);
-        const lead = await page.locator(".feature").boundingBox();
         const side = await page.locator(".side").first().boundingBox();
         assert.ok(lead.width > side.width && lead.x + lead.width < side.x);
-        assert.ok(lead.y + lead.height <= height);
-        assert.equal(await page.locator(".skill-column").count(), 4);
         const columns = await page
           .locator(".skill-column")
           .evaluateAll((nodes) => nodes.map((n) => n.offsetTop));
         assert.equal(new Set(columns).size, 1);
-        for (let i = 0; i < 8; i++) {
-          const card = cards.nth(i);
-          await card.click();
-          await dialog.waitFor();
-          assert.ok((await dialog.locator("h2").textContent()).length > 3);
-          assert.equal(await dialog.locator("a.bar").getAttribute("target"), "_blank");
-          assert.equal(await dialog.locator("a.bar").getAttribute("href") !== null, true);
-          await dialog.locator("img").evaluate((img) => img.decode());
-          if (i === 0) await dialog.locator(".close").click();
-          else await page.keyboard.press("Escape");
-          await dialog.waitFor({ state: "detached" });
-          assert.equal(await card.evaluate((node) => node === document.activeElement), true);
-        }
-        assert.equal(await page.locator(".project-card small, .arrow").count(), 0, "no tech tags or arrows");
-        await page.locator(".kind-filters button", { hasText: "Strumenti" }).click();
-        assert.equal(await cards.count(), 3);
-        await page.locator(".kind-filters button", { hasText: "Esperimenti" }).click();
-        assert.equal(await cards.count(), 2);
-        await page.locator(".tags button", { hasText: "AWS" }).click();
-        assert.equal(await cards.count(), 1);
-        assert.equal(await cards.locator("strong").innerText(), "Seenary");
-        await page.locator(".tech-chip").click();
-        assert.equal(await cards.count(), 8);
-        await page.locator(".kind-filters button", { hasText: "Tutti" }).click();
-        assert.equal(await cards.count(), 8);
-        await page.locator("#skills summary").first().click();
-        await page.locator(".tags button", { hasText: "Python" }).first().click();
-        assert.equal(await cards.locator("strong").innerText(), "Exobabel");
+      } else if (width >= 640) {
+        const [a, b] = await Promise.all([cards.nth(1).boundingBox(), cards.nth(2).boundingBox()]);
+        assert.ok(Math.abs(a.y - b.y) < 2 && a.x < b.x, "two columns on foldables and tablets");
       } else {
-        const project = page.locator(".stage.current h3");
-        const choices = page.locator(".choices button");
-        assert.equal(await choices.count(), 8);
-        assert.equal(await project.textContent(), "Miralia");
-        assert.equal(await page.locator(".architecture, .filters select").count(), 0);
-        for (let i = 0; i < 8; i++) {
-          await choices.nth(i).click();
-          assert.equal(await choices.nth(i).getAttribute("aria-pressed"), "true");
-          await page.locator(".stage.current img").evaluate((img) => img.decode());
-          assert.equal(await page.locator(".stage.current a.bar").getAttribute("target"), "_blank");
-          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        }
-        await page.locator(".controls button").last().click();
-        assert.equal(await project.textContent(), "Miralia");
-        if ([390, 669, 871].includes(width)) {
-          const session = await page.context().newCDPSession(page);
-          await page.locator(".deck").scrollIntoViewIfNeeded();
-          const { x, y, width: w } = await page.locator(".deck").boundingBox();
-          for (const [type, offset] of [
-            ["touchStart", 0],
-            ["touchMove", 50],
-            ["touchMove", 100],
-            ["touchEnd", 0],
-          ]) {
-            await session.send("Input.dispatchTouchEvent", {
-              type,
-              touchPoints: type === "touchEnd" ? [] : [{ x: x + w / 2 - offset, y: y + 45 }],
-            });
-          }
-          assert.equal(await project.textContent(), "Go-No-Go");
-        }
-        await page.locator(".pills button", { hasText: "Strumenti" }).click();
-        assert.equal(await choices.count(), 3);
-        await page.locator(".pills button", { hasText: "Tutti" }).click();
-        assert.equal(await choices.count(), 8);
-        await page.locator("#skills summary").last().click();
-        await page.locator(".tags button", { hasText: "AWS" }).click();
-        assert.equal(await choices.count(), 1);
-        assert.equal(await project.textContent(), "Seenary");
-        await page.locator(".pills .tech-chip").click();
-        assert.equal(await choices.count(), 8);
+        const row = await cards.nth(1).boundingBox();
+        assert.ok(row.height < 200 && Math.abs(row.width - lead.width) < 2, "compact rows on phones");
       }
+      for (let i = 0; i < 8; i++) {
+        const card = cards.nth(i);
+        await card.click();
+        await dialog.waitFor();
+        assert.ok((await dialog.locator("h2").textContent()).length > 3);
+        assert.equal(await dialog.locator("a.bar").getAttribute("target"), "_blank");
+        assert.ok((await dialog.locator(".stack li").count()) >= 3);
+        await dialog.locator(".media img").evaluate((img) => img.decode());
+        if (width < 640) {
+          const sheet = await dialog.locator(".sheet").boundingBox();
+          assert.ok(Math.abs(sheet.y + sheet.height - height) < 2, "bottom sheet on phones");
+        }
+        if (i === 0) await dialog.locator(".close").click();
+        else await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached" });
+        assert.equal(await card.evaluate((node) => node === document.activeElement), true);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      }
+      await page.locator(".kind-filters button", { hasText: "Strumenti" }).click();
+      assert.equal(await cards.count(), 3);
+      await page.locator(".kind-filters button", { hasText: "Esperimenti" }).click();
+      assert.equal(await cards.count(), 2);
+      await visibleTag("AWS").click();
+      assert.equal(await cards.count(), 1);
+      assert.equal(await cards.locator("strong").innerText(), "Seenary");
+      await page.locator(".tech-chip").click();
+      assert.equal(await cards.count(), 8);
+      await page.locator(".kind-filters button", { hasText: "Tutti" }).click();
+      assert.equal(await cards.count(), 8);
+      await page.locator("#skills summary").first().click();
+      await visibleTag("Python").click();
+      assert.equal(await cards.locator("strong").innerText(), "Exobabel");
+      await page.locator(".tech-chip").click();
       await page.locator(".copy-btn").click();
       await page.getByText("Indirizzo copiato", { exact: true }).waitFor();
       await page.locator(".cmd-trigger").click();
       await page.locator(".cmd-input").fill("Go-No-Go");
       await page.keyboard.press("Enter");
       await page.locator(".cmd-dialog").waitFor({ state: "detached" });
-      if (desktop) {
-        await page.locator(".project-dialog").waitFor();
-        assert.equal(await page.locator(".project-dialog h2").textContent(), "Go-No-Go");
-        await page.keyboard.press("Escape");
-        await page.locator(".project-dialog").waitFor({ state: "detached" });
-      } else assert.equal(await page.locator(".stage.current h3").textContent(), "Go-No-Go");
+      await page.locator(".project-dialog").waitFor();
+      assert.equal(await page.locator(".project-dialog h2").textContent(), "Go-No-Go");
+      await page.keyboard.press("Escape");
+      await page.locator(".project-dialog").waitFor({ state: "detached" });
       await page.emulateMedia({ colorScheme: "dark" });
       await page.locator("html[data-theme=dark]").waitFor();
       await page.emulateMedia({ colorScheme: "light" });
@@ -209,7 +181,7 @@ const fs = require("node:fs");
         await page.screenshot({ path: path.join(output, mobile ? "mobile-home.png" : "desktop-home.png") });
       }
       console.log(
-        `PASS ${width}px: layout, filters, kinds, skills cross-filter, education, cmd palette, i18n/theme, contact`,
+        `PASS ${width}px: layout, project sheet, filters, skills cross-filter, education, cmd palette, i18n/theme, contact`,
       );
       await page.close();
     }
