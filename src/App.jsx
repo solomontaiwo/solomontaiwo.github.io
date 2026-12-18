@@ -33,6 +33,7 @@ const projectCatalog = [
     id: "ducat",
     sortDate: "2026-11-01",
     image: "/images/projects/ducat/ducat.webp",
+    tallImage: "/images/projects/ducat/ducat-tall.webp",
     link: "https://ducatapp.com/",
     hostLabel: "ducatapp.com",
     tech: ["React", "Capacitor", "Tauri", "Supabase", "Cloudflare", "CI/CD"],
@@ -374,7 +375,13 @@ function DesktopProjects({ t, skill, filter, open }) {
             >
               <span className="visual">
                 <img
-                  src={kind === "feature" ? p.featureImage || p.image : projectImage(p, 720)}
+                  src={
+                    kind === "feature"
+                      ? p.featureImage || p.image
+                      : kind === "side" && p.tallImage
+                        ? p.tallImage
+                        : projectImage(p, 720)
+                  }
                   alt=""
                   loading={kind === "compact" ? "lazy" : "eager"}
                 />
@@ -725,36 +732,41 @@ export default function App() {
             go("projects");
           }}
         />
-        <section id="about" tabIndex={-1}>
-          <h2>{t.nav.about}</h2>
-          <p>{t.about.intro}</p>
-          <small>{t.about.educationTitle}</small>
-          <div className="education">
-            {t.about.education.map((entry) => (
-              <div key={entry.degree}>
-                <strong>{entry.degree}</strong>
-                <p>{entry.detail}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-        <section id="contact" tabIndex={-1}>
-          <small>{t.nav.contact}</small>
-          <h2>{t.contact.closingTitle}</h2>
-          <a className="email" href={"mailto:" + t.contact.emailValue}>
-            {t.contact.emailValue} ↗
-          </a>
-          <div className="social">
-            {socialLinks.map((link) => (
-              <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label} ↗
-              </a>
-            ))}
-            <button className="copy-btn" onClick={copyEmail} aria-live="polite">
-              {copied ? t.contact.copiedCta : t.contact.copyCta}
-            </button>
-          </div>
-        </section>
+        <div className="pair">
+          <section id="about" tabIndex={-1}>
+            <h2>{t.nav.about}</h2>
+            {desktop && <h3>{t.about.title}</h3>}
+            <p>{t.about.intro}</p>
+            <small>{t.about.educationTitle}</small>
+            <div className="education">
+              {t.about.education.map((entry) => (
+                <div key={entry.degree}>
+                  <strong>{entry.degree}</strong>
+                  <p>{entry.detail}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section id="contact" tabIndex={-1}>
+            <small>{t.nav.contact}</small>
+            <h2>{desktop ? t.nav.contact : t.contact.closingTitle}</h2>
+            {desktop && <h3>{t.contact.closingTitle}</h3>}
+            {desktop && <p>{t.contact.closingSubtitle}</p>}
+            <a className="email" href={"mailto:" + t.contact.emailValue}>
+              {t.contact.emailValue} ↗
+            </a>
+            <div className="social">
+              {socialLinks.map((link) => (
+                <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label} ↗
+                </a>
+              ))}
+              <button className="copy-btn" onClick={copyEmail} aria-live="polite">
+                {copied ? t.contact.copiedCta : t.contact.copyCta}
+              </button>
+            </div>
+          </section>
+        </div>
       </main>
       <footer>
         <span>{t.hero.name}</span>
