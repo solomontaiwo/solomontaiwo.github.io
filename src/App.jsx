@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { FaDesktop, FaMoon, FaSearch, FaSun } from "react-icons/fa";
 import { FiCode, FiLayout, FiDatabase, FiCloud } from "react-icons/fi";
 import { useLanguage } from "./LanguageContext";
@@ -109,6 +110,31 @@ const socialLinks = [
   { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/solomon-taiwo" },
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/solomon.taiwo/" },
 ];
+
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let activeTransition = null;
+/* Runs a DOM update inside a View Transition when the browser supports it, otherwise applies it at once. */
+function viewTransition(kind, update, { prepare, after, ready, cleanup } = {}) {
+  const root = document.documentElement;
+  if (!document.startViewTransition || reducedMotion()) {
+    update();
+    return;
+  }
+  prepare?.();
+  root.dataset.vt = kind;
+  const transition = (activeTransition = document.startViewTransition(() => {
+    flushSync(update);
+    after?.();
+  }));
+  if (ready) transition.ready.then(ready, () => {});
+  transition.finished.catch(() => {}).then(() => {
+    cleanup?.();
+    if (activeTransition === transition) {
+      delete root.dataset.vt;
+      activeTransition = null;
+    }
+  });
+}
 
 function CommandPalette({ open, onClose, actions, t }) {
   const [query, setQuery] = useState("");
@@ -230,9 +256,27 @@ const technologies = [
 const matching = (skill) =>
   skill ? projectCatalog.filter((p) => projectMatchesSkill(p, skill)) : projectCatalog;
 
-function Header({ t, language, toggleLanguage, theme, setTheme }) {
+function Header({ t, language, toggleLanguage, theme, setTheme, active, onNav }) {
   const [open, setOpen] = useState(false);
   const menu = useRef(null);
+  const nav = useRef(null);
+  useLayoutEffect(() => {
+    const list = nav.current;
+    function place() {
+      const link = list.querySelector("[aria-current]");
+      if (!link) {
+        delete list.dataset.on;
+        return;
+      }
+      list.dataset.on = "";
+      list.style.setProperty("--x", link.offsetLeft + "px");
+      list.style.setProperty("--w", link.offsetWidth + "px");
+    }
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [active, language]);
   useEffect(() => {
     if (!open) return;
     function dismiss(e) {
@@ -264,9 +308,18 @@ function Header({ t, language, toggleLanguage, theme, setTheme }) {
       >
         ☰　Menu
       </button>
-      <nav id="navigation" aria-label={t.nav.navigation}>
+      <nav id="navigation" aria-label={t.nav.navigation} ref={nav}>
+        <i className="ind" aria-hidden="true" />
         {sections.map((id) => (
-          <a key={id} href={"#" + id} onClick={() => setOpen(false)}>
+          <a
+            key={id}
+            href={"#" + id}
+            aria-current={active === id ? "true" : undefined}
+            onClick={() => {
+              onNav(id);
+              setOpen(false);
+            }}
+          >
             {t.nav[id]}
           </a>
         ))}
@@ -282,7 +335,16 @@ function Header({ t, language, toggleLanguage, theme, setTheme }) {
                 value={name}
                 aria-label={label}
                 checked={theme === name}
-                onChange={() => setTheme(name)}
+                onChange={(e) => {
+                  const { clientX, clientY, detail } = e.nativeEvent;
+                  const box = e.target.getBoundingClientRect();
+                  setTheme(
+                    name,
+                    detail
+                      ? { x: clientX, y: clientY }
+                      : { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+                  );
+                }}
               />
               <Icon aria-hidden="true" />
             </label>
@@ -292,7 +354,7 @@ function Header({ t, language, toggleLanguage, theme, setTheme }) {
       <button className="lang" aria-label={t.nav.languageLabel} onClick={toggleLanguage}>
         {language === "it" ? "EN" : "IT"}
       </button>
-      <a className="pill" href="#contact">
+      <a className="pill" href="#contact" onClick={() => onNav("contact")}>
         {t.nav.cta} ↗
       </a>
     </header>
@@ -345,17 +407,39 @@ function ProjectDialog({ project, t, close }) {
   );
 }
 
+/* Pointer tilt, spotlight and image parallax for the desktop cards (mouse only). */
+function tilt(e) {
+  if (e.pointerType !== "mouse" || reducedMotion()) return;
+  const card = e.currentTarget;
+  const box = card.getBoundingClientRect();
+  const x = (e.clientX - box.left) / box.width;
+  const y = (e.clientY - box.top) / box.height;
+  const max = box.width > 600 ? 2.5 : box.width > 350 ? 4 : 6;
+  card.style.setProperty("--mx", x * 100 + "%");
+  card.style.setProperty("--my", y * 100 + "%");
+  card.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
+  card.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
+  card.style.setProperty("--ry", ((x - 0.5) * 2 * max).toFixed(2) + "deg");
+  card.style.setProperty("--rx", (-(y - 0.5) * 2 * max).toFixed(2) + "deg");
+}
+function untilt(e) {
+  const card = e.currentTarget;
+  for (const name of ["--rx", "--ry", "--px", "--py"]) card.style.setProperty(name, name[1] === "r" ? "0deg" : "0");
+}
+
 function DesktopProjects({ t, skill, filter, open }) {
   const projects = matching(skill);
   const options = desktopFilters.includes(skill) ? desktopFilters : [...desktopFilters, skill];
   return (
     <section id="projects" tabIndex={-1}>
       <div className="row">
-        <h2>
+        <h2 data-rv="">
           {t.nav.projects}
-          <sup>{String(projects.length).padStart(2, "0")}</sup>
+          <sup className="count">
+            <span key={projects.length}>{String(projects.length).padStart(2, "0")}</span>
+          </sup>
         </h2>
-        <div className="tech-filters" role="group" aria-label={t.skills.activeFilterPrefix}>
+        <div className="tech-filters rv" data-rv="" role="group" aria-label={t.skills.activeFilterPrefix}>
           {options.map((k) => (
             <button key={k} aria-pressed={skill === k} onClick={() => filter(k)}>
               {k || t.projects.filters.all}
@@ -363,14 +447,18 @@ function DesktopProjects({ t, skill, filter, open }) {
           ))}
         </div>
       </div>
-      <div className={"project-grid" + (skill ? " filtered" : "")}>
+      <div className={"project-grid" + (skill ? " filtered" : "")} data-rv="">
         {projects.map((p, i) => {
           const text = t.projects.items[p.id];
           const kind = skill ? "compact" : p.featured ? "feature" : i < 3 ? "side" : "compact";
           return (
             <button
-              className={"project-card " + kind + (kind === "feature" && p.dark ? " dark" : "")}
+              className={"project-card rv " + kind + (kind === "feature" && p.dark ? " dark" : "")}
               key={p.id}
+              data-id={p.id}
+              style={{ "--i": i }}
+              onPointerMove={tilt}
+              onPointerLeave={untilt}
               onClick={() => open(p)}
               aria-label={text.title + " — " + t.projects.detailsCta}
             >
@@ -403,36 +491,7 @@ function DesktopProjects({ t, skill, filter, open }) {
   );
 }
 
-function Projects({ t, skill, filter, selected, select }) {
-  const projects = matching(skill);
-  const project = projects.find((p) => p.id === selected) || projects[0];
-  const index = projects.indexOf(project);
-  const item = t.projects.items[project.id];
-  const start = useRef(null);
-  const rail = useRef(null);
-  const step = (delta) => select(projects[(index + delta + projects.length) % projects.length].id);
-  useEffect(() => {
-    const container = rail.current;
-    const active = container.querySelector("[aria-pressed=true]");
-    const x = active.offsetLeft;
-    if (x < container.scrollLeft || x + active.offsetWidth > container.scrollLeft + container.clientWidth)
-      container.scrollLeft = x - (container.clientWidth - active.offsetWidth) / 2;
-  }, [project.id, skill]);
-  function beginSwipe(e) {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest("a")) {
-      start.current = null;
-      return;
-    }
-    start.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-  function endSwipe(e) {
-    if (start.current?.id !== e.pointerId) return;
-    const dx = e.clientX - start.current.x,
-      dy = e.clientY - start.current.y;
-    start.current = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
-  }
+function Slide({ project, item, t, offset, current }) {
   const image = (
     <img
       src={project.image}
@@ -449,48 +508,188 @@ function Projects({ t, skill, filter, selected, select }) {
       sizes="(max-width:1280px) 90vw,1152px"
       alt=""
       draggable={false}
-      fetchPriority="high"
+      fetchPriority={current ? "high" : undefined}
     />
   );
   return (
+    <div
+      className={"stage" + (project.dark ? " dark" : "") + (current ? " current" : "")}
+      style={{ "--o": offset }}
+      aria-hidden={current ? undefined : true}
+      inert={current ? undefined : ""}
+    >
+      <div className="shot">
+        {project.featureImage ? (
+          <picture>
+            <source media="(min-width: 601px)" srcSet={project.featureImage} />
+            {image}
+          </picture>
+        ) : (
+          image
+        )}
+      </div>
+      <small>{project.tech.slice(0, project.tagCount || 3).join(" / ")}</small>
+      <h3 className={item.title.length > 12 ? "long" : ""}>{item.title}</h3>
+      <p>{item.brief}</p>
+      <a className="pill" href={project.link} target="_blank" rel="noopener noreferrer">
+        {t.projects.viewProject} ↗
+      </a>
+    </div>
+  );
+}
+
+function Projects({ t, skill, filter, selected, select }) {
+  const projects = matching(skill);
+  const project = projects.find((p) => p.id === selected) || projects[0];
+  const index = projects.indexOf(project);
+  const item = t.projects.items[project.id];
+  const count = projects.length;
+  const deck = useRef(null);
+  const gesture = useRef(null);
+  const settle = useRef(0);
+  const rail = useRef(null);
+  const around = (delta) => projects[(index + delta + count) % count];
+  useEffect(() => {
+    const container = rail.current;
+    const active = container.querySelector("[aria-pressed=true]");
+    const x = active.offsetLeft;
+    if (x < container.scrollLeft || x + active.offsetWidth > container.scrollLeft + container.clientWidth)
+      container.scrollLeft = x - (container.clientWidth - active.offsetWidth) / 2;
+  }, [project.id, skill]);
+  useEffect(() => () => clearTimeout(settle.current), []);
+  function moving() {
+    deck.current.classList.add("moving");
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => deck.current?.classList.remove("moving"), 750);
+  }
+  /* The deck grows or shrinks to the new card instead of jumping. */
+  function resize(change) {
+    const el = deck.current;
+    const from = el.offsetHeight;
+    change();
+    const to = el.offsetHeight;
+    clearTimeout(el.tween);
+    if (reducedMotion() || Math.abs(from - to) < 2) return;
+    el.classList.add("tween");
+    el.style.transition = "none";
+    el.style.height = from + "px";
+    void el.offsetHeight;
+    el.style.transition = "height 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)";
+    el.style.height = to + "px";
+    el.tween = setTimeout(() => {
+      el.classList.remove("tween");
+      el.style.transition = el.style.height = "";
+    }, 520);
+  }
+  /* With only two projects the other card waits on the side it will arrive from. */
+  function commit(delta, dragged) {
+    const el = deck.current;
+    if (count === 2) {
+      if (!dragged) {
+        el.classList.add("drag");
+        el.style.setProperty("--side", delta);
+        void el.offsetWidth;
+        el.classList.remove("drag");
+      }
+      el.style.setProperty("--side", -delta);
+    }
+    moving();
+    resize(() => flushSync(() => select(around(delta).id)));
+  }
+  function jump(id) {
+    moving();
+    resize(() => flushSync(() => select(id)));
+  }
+  function down(e) {
+    if (count < 2 || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("a")) return;
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, speed: 0, at: e.timeStamp, locked: false };
+  }
+  function move(e) {
+    const g = gesture.current;
+    if (g?.id !== e.pointerId) return;
+    const el = deck.current;
+    const dx = e.clientX - g.x;
+    if (!g.locked) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return;
+      g.locked = true;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("drag");
+      clearTimeout(settle.current);
+      el.classList.add("moving");
+    }
+    const width = el.clientWidth;
+    const next = Math.max(-width, Math.min(width, dx));
+    if (e.timeStamp > g.at) g.speed = (next - g.dx) / (e.timeStamp - g.at);
+    g.dx = next;
+    g.at = e.timeStamp;
+    if (count === 2) el.style.setProperty("--side", next < 0 ? 1 : -1);
+    el.style.setProperty("--dx", next + "px");
+  }
+  function release(e, cancelled) {
+    const g = gesture.current;
+    if (g?.id !== e.pointerId) return;
+    gesture.current = null;
+    if (!g.locked) return;
+    const el = deck.current;
+    const far = Math.abs(g.dx) > Math.min(el.clientWidth * 0.22, 64);
+    const flick = Math.abs(g.speed) > 0.45 && Math.abs(g.dx) > 24 && Math.sign(g.speed) === Math.sign(g.dx);
+    el.classList.remove("drag");
+    el.style.setProperty("--dx", "0px");
+    if (!cancelled && (far || flick)) {
+      commit(g.dx < 0 ? 1 : -1, true);
+    } else moving();
+  }
+  const slides = (
+    count === 1
+      ? [[project, 0]]
+      : count === 2
+        ? [[project, 0], [around(1), "var(--side)"]]
+        : [[around(-1), -1], [project, 0], [around(1), 1]]
+  ).sort((a, b) => projects.indexOf(a[0]) - projects.indexOf(b[0]));
+  return (
     <section id="projects" tabIndex={-1}>
       <div className="row">
-        <h2>{t.nav.projects}</h2>
-        <div className="controls">
+        <h2 data-rv="">{t.nav.projects}</h2>
+        <div className="controls rv" data-rv="">
           <small>
-            {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+            {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
           </small>
-          <button aria-label={t.projects.previous} disabled={projects.length === 1} onClick={() => step(-1)}>
+          <button
+            aria-label={t.projects.previous}
+            disabled={count === 1}
+            onClick={() => commit(-1, false)}
+          >
             ←
           </button>
-          <button aria-label={t.projects.next} disabled={projects.length === 1} onClick={() => step(1)}>
+          <button aria-label={t.projects.next} disabled={count === 1} onClick={() => commit(1, false)}>
             →
           </button>
         </div>
       </div>
       <div
-        className={"stage" + (project.dark ? " dark" : "")}
-        aria-live="polite"
-        onPointerDown={beginSwipe}
-        onPointerCancel={() => (start.current = null)}
-        onPointerUp={endSwipe}
+        className="deck rv"
+        data-rv=""
+        ref={deck}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={(e) => release(e, false)}
+        onPointerCancel={(e) => release(e, true)}
       >
-        {project.featureImage ? (
-          <picture key={project.id}>
-            <source media="(min-width: 601px)" srcSet={project.featureImage} />
-            {image}
-          </picture>
-        ) : (
-          <React.Fragment key={project.id}>{image}</React.Fragment>
-        )}
-        <small>{project.tech.slice(0, project.tagCount || 3).join(" / ")}</small>
-        <h3 className={item.title.length > 12 ? "long" : ""}>{item.title}</h3>
-        <p>{item.brief}</p>
-        <a className="pill" href={project.link} target="_blank" rel="noopener noreferrer">
-          {t.projects.viewProject} ↗
-        </a>
+        {slides.map(([p, offset]) => (
+          <Slide
+            key={p.id}
+            project={p}
+            item={t.projects.items[p.id]}
+            t={t}
+            offset={offset}
+            current={p === project}
+          />
+        ))}
       </div>
-      <div className="filters">
+      <div className="sr" aria-live="polite">
+        {item.title}
+      </div>
+      <div className="filters rv" data-rv="">
         <select
           aria-label={t.skills.activeFilterPrefix}
           value={skill}
@@ -503,7 +702,7 @@ function Projects({ t, skill, filter, selected, select }) {
             </option>
           ))}
         </select>
-        <select aria-label={t.projects.choose} value={project.id} onChange={(e) => select(e.target.value)}>
+        <select aria-label={t.projects.choose} value={project.id} onChange={(e) => jump(e.target.value)}>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {t.projects.items[p.id].title}
@@ -511,11 +710,11 @@ function Projects({ t, skill, filter, selected, select }) {
           ))}
         </select>
       </div>
-      <div className="choices" ref={rail}>
+      <div className="choices rv" data-rv="" ref={rail}>
         {projects.map((p) => {
           const text = t.projects.items[p.id];
           return (
-            <button key={p.id} aria-pressed={p.id === project.id} onClick={() => select(p.id)}>
+            <button key={p.id} aria-pressed={p.id === project.id} onClick={() => jump(p.id)}>
               <img src={projectImage(p, 180)} alt="" loading="lazy" decoding="async" />
               {text.shortTitle || text.title}
             </button>
@@ -562,13 +761,13 @@ function Skills({ t, filter, desktop }) {
   }
   return (
     <section id="skills" tabIndex={-1}>
-      <h2>{t.skills.title}</h2>
+      <h2 data-rv="">{t.skills.title}</h2>
       {!desktop && <p>{t.skills.subtitle}</p>}
       {t.skills.groups.map((group, i) => {
         const Icon = skillIcons[group.id];
         if (desktop)
           return (
-            <div className="skill-column" key={group.id}>
+            <div className="skill-column rv" data-rv="" style={{ "--i": i }} key={group.id}>
               <Icon aria-hidden="true" />
               <h3>{group.title}</h3>
               {tags(group.core)}
@@ -579,7 +778,7 @@ function Skills({ t, filter, desktop }) {
             </div>
           );
         return (
-          <details key={group.id}>
+          <details className="rv" data-rv="" key={group.id}>
             <summary>
               <small>0{i + 1}</small>
               <span>
@@ -629,7 +828,9 @@ export default function App() {
   const [skill, setSkill] = useState("");
   const [cmdOpen, setCmdOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [active, setActive] = useState("");
   const timer = useRef(null);
+  const forced = useRef("");
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     function sync() {
@@ -661,10 +862,140 @@ export default function App() {
       clearTimeout(timer.current);
     };
   }, []);
-  function filter(k) {
-    setSkill(k);
-    const results = matching(k);
-    if (!results.some((p) => p.id === selected)) select(results[0].id);
+  function choose(id) {
+    forced.current = id;
+    setActive(id);
+  }
+  /* Scroll progress, header state and the section currently in view. */
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    let lastY = scrollY;
+    function update() {
+      frame = 0;
+      const max = root.scrollHeight - innerHeight;
+      root.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : "0");
+      if (scrollY > 8) root.dataset.scrolled = "";
+      else delete root.dataset.scrolled;
+      /* On small screens the header slides away going down and returns going up. */
+      const delta = scrollY - lastY;
+      const header = document.querySelector("header");
+      if (Math.abs(delta) > 6) {
+        lastY = scrollY;
+        const busy = header.contains(document.activeElement) || header.querySelector("[aria-expanded=true]");
+        if (scrollY < 120 || delta < 0 || busy) delete root.dataset.hide;
+        else root.dataset.hide = "";
+      }
+      if (forced.current) return setActive(forced.current);
+      const tops = sections.map((id) => [id, document.getElementById(id)?.getBoundingClientRect().top ?? Infinity]);
+      const reached =
+        scrollY < 80
+          ? []
+          : scrollY >= max - 4
+            ? tops.filter(([, top]) => top < innerHeight - 40)
+            : tops.filter(([, top]) => top <= innerHeight * 0.35);
+      const best = Math.max(...reached.map(([, top]) => top));
+      const tied = reached.filter(([, top]) => Math.abs(top - best) < 6).map(([id]) => id);
+      setActive(tied[0] ?? "");
+    }
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    /* A section picked from the menu stays highlighted until the visitor scrolls by themselves. */
+    const release = () => {
+      if (forced.current) {
+        forced.current = "";
+        request();
+      }
+    };
+    const own = ["wheel", "touchmove", "keydown", "pointerdown"];
+    update();
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request);
+    own.forEach((type) => addEventListener(type, release, { passive: true }));
+    return () => {
+      removeEventListener("scroll", request);
+      removeEventListener("resize", request);
+      own.forEach((type) => removeEventListener(type, release));
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  /* Elements marked with data-rv fade in the first time they scroll into view. */
+  const reveal = useRef(null);
+  useEffect(() => {
+    reveal.current ??= new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.dataset.in = "";
+          reveal.current.unobserve(entry.target);
+        }),
+      { rootMargin: "0px 0px -6% 0px" },
+    );
+  }, []);
+  useEffect(() => {
+    document.querySelectorAll("[data-rv]:not([data-in])").forEach((node) => reveal.current?.observe(node));
+  });
+  /* The new theme grows as a circle from the control that was used. */
+  function changeTheme(name, point) {
+    const root = document.documentElement;
+    const resolved =
+      name === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : name;
+    if (name === theme) return;
+    if (resolved === root.dataset.theme) {
+      setTheme(name);
+      return;
+    }
+    const x = point?.x ?? innerWidth / 2;
+    const y = point?.y ?? innerHeight / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    viewTransition(
+      "theme",
+      () => {
+        root.dataset.theme = resolved;
+        setTheme(name);
+      },
+      {
+        ready: () =>
+          root.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 650, easing: "cubic-bezier(.2,.7,.2,1)", pseudoElement: "::view-transition-new(root)" },
+          ),
+      },
+    );
+  }
+  /* On desktop the cards morph from the old layout to the filtered one. */
+  function filter(k, animate = true) {
+    const update = () => {
+      setSkill(k);
+      const results = matching(k);
+      if (!results.some((p) => p.id === selected)) select(results[0].id);
+    };
+    /* Cards and everything below them get names so they glide to their new position. */
+    const names = new Map([
+      ["#skills", "skills"],
+      [".pair", "pair"],
+      ["footer", "footer"],
+      ["#projects sup", "count"],
+    ]);
+    const mark = () => {
+      document.querySelectorAll(".project-card").forEach((card) => {
+        card.style.viewTransitionName = "card-" + card.dataset.id;
+      });
+      names.forEach((name, selector) => {
+        document.querySelector(selector).style.viewTransitionName = name;
+      });
+    };
+    if (!animate || !desktop || k === skill || !document.querySelector(".project-grid")) update();
+    else
+      viewTransition("filter", update, {
+        prepare: mark,
+        after: mark,
+        cleanup: () =>
+          document
+            .querySelectorAll(".project-card, " + [...names.keys()].join(", "))
+            .forEach((node) => (node.style.viewTransitionName = "")),
+      });
   }
   const toggleLanguage = () => setLanguage(language === "it" ? "en" : "it");
   async function copyEmail() {
@@ -683,7 +1014,7 @@ export default function App() {
       id: "theme",
       label: t.command.items.toggleTheme,
       group: t.command.groups.actions,
-      run: () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"),
+      run: () => changeTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"),
     },
     {
       id: "language",
@@ -695,7 +1026,10 @@ export default function App() {
       id,
       label: t.nav[id],
       group: t.command.groups.navigation,
-      run: () => go(id),
+      run: () => {
+        choose(id);
+        go(id);
+      },
     })),
     ...projectCatalog.map((p) => ({
       id: p.id,
@@ -714,14 +1048,35 @@ export default function App() {
       <a href="#main" className="skip">
         {t.nav.skip}
       </a>
-      <Header {...{ t, language, toggleLanguage, theme, setTheme }} />
+      <Header
+        {...{ t, language, toggleLanguage, theme, active }}
+        setTheme={changeTheme}
+        onNav={choose}
+      />
       <main id="main">
         <div className="hero">
           <small>Full stack engineer</small>
           <span className="available">{t.hero.badge}</span>
-          <h1>
-            {t.hero.name}
-            <span>.</span>
+          <h1 aria-label={t.hero.name + "."} style={{ "--n": t.hero.name.length }}>
+            {t.hero.name.split(" ").map((word, w, words) => (
+              <React.Fragment key={w}>
+                <span className="word" aria-hidden="true">
+                  {[...word].map((letter, i) => (
+                    <span
+                      className="mask"
+                      key={i}
+                      style={{ "--i": words.slice(0, w).join(" ").length + (w ? 1 : 0) + i }}
+                    >
+                      <span className="letter">{letter}</span>
+                    </span>
+                  ))}
+                </span>
+                {w < words.length - 1 && " "}
+              </React.Fragment>
+            ))}
+            <span className="dot" aria-hidden="true">
+              .
+            </span>
           </h1>
           <p>{t.hero.description}</p>
           <a className="link" href="#projects">
@@ -738,19 +1093,19 @@ export default function App() {
           desktop={desktop}
           t={t}
           filter={(k) => {
-            filter(k);
+            filter(k, false);
             go("projects");
           }}
         />
         <div className="pair">
           <section id="about" tabIndex={-1}>
-            <h2>{t.nav.about}</h2>
+            <h2 data-rv="">{t.nav.about}</h2>
             {desktop && <h3>{t.about.title}</h3>}
             <p>{t.about.intro}</p>
             <small>{t.about.educationTitle}</small>
             <div className="education">
               {t.about.education.map((entry) => (
-                <div key={entry.degree}>
+                <div className="rv" data-rv="" style={{ "--i": t.about.education.indexOf(entry) }} key={entry.degree}>
                   <strong>{entry.degree}</strong>
                   <p>{entry.detail}</p>
                 </div>
@@ -759,13 +1114,13 @@ export default function App() {
           </section>
           <section id="contact" tabIndex={-1}>
             <small>{t.nav.contact}</small>
-            <h2>{desktop ? t.nav.contact : t.contact.closingTitle}</h2>
+            <h2 data-rv="">{desktop ? t.nav.contact : t.contact.closingTitle}</h2>
             {desktop && <h3>{t.contact.closingTitle}</h3>}
             {desktop && <p>{t.contact.closingSubtitle}</p>}
             <a className="email" href={"mailto:" + t.contact.emailValue}>
               {t.contact.emailValue} ↗
             </a>
-            <div className="social">
+            <div className="social rv" data-rv="">
               {socialLinks.map((link) => (
                 <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer">
                   {link.label} ↗

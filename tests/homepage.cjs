@@ -112,7 +112,7 @@ const fs = require("node:fs");
         await page.locator(".tags button", { hasText: "Python" }).first().click();
         assert.equal(await cards.locator("strong").innerText(), "Exobabel");
       } else {
-        const project = page.locator(".stage h3");
+        const project = page.locator(".stage.current h3");
         const choices = page.locator(".choices button");
         assert.equal(await choices.count(), 8);
         assert.equal(await project.textContent(), "Miralia");
@@ -121,16 +121,16 @@ const fs = require("node:fs");
         for (let i = 0; i < 8; i++) {
           await choices.nth(i).click();
           assert.equal(await choices.nth(i).getAttribute("aria-pressed"), "true");
-          await page.locator(".stage img").evaluate((img) => img.decode());
-          assert.equal(await page.locator(".stage a").getAttribute("target"), "_blank");
+          await page.locator(".stage.current img").evaluate((img) => img.decode());
+          assert.equal(await page.locator(".stage.current a").getAttribute("target"), "_blank");
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         }
         await page.locator(".controls button").last().click();
         assert.equal(await project.textContent(), "Miralia");
         if ([390, 669, 871].includes(width)) {
           const session = await page.context().newCDPSession(page);
-          await page.locator(".stage").scrollIntoViewIfNeeded();
-          const { x, y, width: w } = await page.locator(".stage").boundingBox();
+          await page.locator(".deck").scrollIntoViewIfNeeded();
+          const { x, y, width: w } = await page.locator(".deck").boundingBox();
           for (const [type, offset] of [
             ["touchStart", 0],
             ["touchMove", 50],
@@ -166,7 +166,7 @@ const fs = require("node:fs");
         assert.equal(await page.locator(".project-dialog h2").textContent(), "Go-No-Go");
         await page.keyboard.press("Escape");
         await page.locator(".project-dialog").waitFor({ state: "detached" });
-      } else assert.equal(await page.locator(".stage h3").textContent(), "Go-No-Go");
+      } else assert.equal(await page.locator(".stage.current h3").textContent(), "Go-No-Go");
       await page.emulateMedia({ colorScheme: "dark" });
       await page.locator("html[data-theme=dark]").waitFor();
       await page.emulateMedia({ colorScheme: "light" });
