@@ -1259,7 +1259,7 @@ footer {
     font-size: 36px;
   }
   .dialog-body p {
-    max-width: 56ch;
+    max-width: none;
     margin: 10px 0 0;
     color: var(--copy);
     font-size: 17px;
@@ -1267,7 +1267,7 @@ footer {
   }
   .dialog-body .bar {
     margin-top: 22px;
-    max-width: 480px;
+    max-width: none;
     font-size: 16px;
   }
   .close {
