@@ -2,452 +2,141 @@ export const translations = {
   it: {
     nav: {
       skip: "Vai al contenuto",
-      menu: "Apri o chiudi menu",
-      navigation: "Navigazione principale",
-      languageLabel: "Switch to English",
-      projects: "Progetti",
-      skills: "Competenze",
-      about: "Profilo",
-      contact: "Contatti",
-      cta: "Parliamone",
-      more: "Impostazioni",
       language: "Lingua",
       theme: "Tema",
       themeSystem: "Sistema",
       themeLight: "Chiaro",
       themeDark: "Scuro",
-      quickActions: "Azioni rapide",
+      projects: "Progetti",
     },
-    hero: {
-      badge: "Disponibile per collaborazioni",
-      headline: ["Architetture solide.", "Prodotti curati."],
-      name: "Solomon Taiwo",
-      role: "Software Engineer · Full Stack",
-      description: "Sviluppo applicazioni web, dalle API in Java alle interfacce in React e Angular, fino al rilascio sul cloud.",
-      primaryCta: "Esplora i progetti",
-      copyEmail: "Copia email",
-      emailCopied: "Email copiata",
-      imageAlt: "Ritratto professionale di Solomon Taiwo",
-      openPhoto: "Apri la foto",
-      closePhoto: "Chiudi la foto",
-      stats: {
-        liveProducts: "Prodotti live",
+    email: "taiwo.o.solomon@gmail.com",
+    write: "Scrivimi",
+    selected: "Progetti selezionati",
+    all: "Tutti gli",
+    less: "Mostra meno",
+    details: "Dettagli",
+    items: {
+      miralia: {
+        title: "Miralia",
+        desktopBrief: "Un'opera d'arte al giorno, su web, iOS e Android.",
+        description:
+          "Ogni giorno un dipinto, una scultura o una stampa con la sua storia, i dettagli da esplorare con lo zoom e domande che allenano l'occhio. Oltre 4.000 opere dai grandi musei, in otto lingue, su web, iOS e Android.",
       },
-      focusItems: [
-        {
-          label: "Backend",
-          value: "Microservizi Java & Spring Boot, REST API, messaggistica JMS",
-        },
-        {
-          label: "Frontend",
-          value: "Web app React, Next.js, Angular e app multipiattaforma Tauri",
-        },
-        {
-          label: "Data & Cloud",
-          value: "PostgreSQL, SQL Server, MongoDB, Python/ML, Azure, AWS, Cloudflare",
-        },
-      ],
-    },
-    projects: {
-      close: "Chiudi",
-      previous: "Progetto precedente",
-      next: "Progetto successivo",
-      group: "Raggruppa i progetti",
-      usedWith: "Usati con {tech}",
-      clearTech: "Rimuovi il filtro",
-      filters: {
-        all: "Tutti",
-        product: "Prodotti",
-        tool: "Strumenti",
-        experiment: "Esperimenti",
+      goNoGo: {
+        title: "Go-No-Go",
+        desktopBrief:
+          "Progetta un satellite e portalo in orbita insieme ad altri tre giocatori.",
+        description:
+          "Dagli obiettivi della missione al CubeSat, dall'orbita al lancio: un simulatore educativo di missioni spaziali che si gioca nel browser, da soli o in squadra fino a quattro persone.",
       },
-      kindOne: {
-        product: "Prodotto",
-        tool: "Strumento",
-        experiment: "Esperimento",
+      ducat: {
+        title: "Ducat",
+        desktopBrief: "Spese e budget su web, mobile e desktop.",
+        description:
+          "Registra una spesa in pochi secondi, tieni d'occhio budget e spese ricorrenti e guarda dove vanno i tuoi soldi. Funziona anche offline e senza account, su web, telefono e computer.",
       },
-      items: {
-        miralia: {
-          title: "Miralia",
-          brief: "Impara a guardare l'arte: un'opera al giorno, dettagli da scoprire e quiz.",
-          desktopBrief: "Un'opera d'arte al giorno, su web, iOS e Android.",
-          description: "Ogni giorno un dipinto, una scultura o una stampa con la sua storia, i dettagli da esplorare con lo zoom e domande che allenano l'occhio. Oltre 4.000 opere dai grandi musei, in otto lingue, su web, iOS e Android.",
-          cta: "Per iniziare",
-          action: "Scopri l'opera del giorno",
-        },
-        goNoGo: {
-          title: "Go-No-Go",
-          brief: "Progetta un satellite e portalo in orbita insieme ad altri tre giocatori.",
-          desktopBrief: "Progetta un satellite e portalo in orbita insieme ad altri tre giocatori.",
-          description: "Dagli obiettivi della missione al CubeSat, dall'orbita al lancio: un simulatore educativo di missioni spaziali che si gioca nel browser, da soli o in squadra fino a quattro persone.",
-          cta: "Per giocare",
-          action: "Lancia il tuo satellite",
-        },
-        ducat: {
-          title: "Ducat",
-          brief: "Registra le spese anche offline e controlla quanto resta del budget.",
-          desktopBrief: "Spese e budget su web, mobile e desktop.",
-          description: "Registra una spesa in pochi secondi, tieni d'occhio budget e spese ricorrenti e guarda dove vanno i tuoi soldi. Funziona anche offline e senza account, su web, telefono e computer.",
-          cta: "Per iniziare",
-          action: "Segna la tua prima spesa",
-        },
-        seenary: {
-          title: "Seenary",
-          brief: "Tieni il segno tra film, serie TV e anime, episodio dopo episodio.",
-          desktopBrief: "Film, serie e anime in un unico diario.",
-          description: "Un unico diario per film, serie TV e anime: segna a che episodio sei arrivato, dai un voto e scrivi cosa ne pensi. Disponibile in più lingue.",
-          cta: "Per iniziare",
-          action: "Apri il tuo diario",
-        },
-        eventfinder: {
-          title: "EventFinder",
-          brief: "Trova eventi per città e data, senza duplicati tra le fonti.",
-          desktopBrief: "Trova eventi per città e data, senza duplicati.",
-          description: "Cerca cosa fare in una città e in una data. Raccoglie gli eventi da più fonti e toglie i doppioni, così ogni appuntamento compare una volta sola.",
-          cta: "Per uscire",
-          action: "Cerca un evento",
-        },
-        isHormuzOpen: {
-          title: "Is Hormuz Open",
-          brief: "Verifica se lo Stretto di Hormuz è aperto e consulta la fonte.",
-          desktopBrief: "Lo Stretto di Hormuz è aperto? Risposta e fonte.",
-          description: "Una sola domanda, una risposta immediata: lo Stretto di Hormuz è aperto? Con la fonte accanto, per poterla verificare.",
-          cta: "Per sapere",
-          action: "Controlla ora",
-        },
-        exobabel: {
-          title: "Exobabel",
-          brief: "Esplora i dati astronomici e identifica candidati esopianeti con il machine learning.",
-          desktopBrief: "Cerca esopianeti nei dati astronomici con il machine learning.",
-          description: "Esplora i dati astronomici e scopri come un modello di machine learning riconosce i possibili esopianeti, in pochi clic.",
-          cta: "Per curiosi",
-          action: "Cerca un esopianeta",
-        },
-        securityQuiz: {
-          title: "Quiz Sicurezza dei Sistemi Informativi",
-          shortTitle: "Quiz sicurezza",
-          brief: "Preparati con 73 domande commentate in cinque lingue, anche offline.",
-          desktopBrief: "73 domande commentate per l'esame, anche offline.",
-          description: "73 domande commentate, tratte da prove reali, per prepararti all'esame di Sicurezza dei Sistemi Informativi. In cinque lingue, installabile e utilizzabile anche offline.",
-          cta: "Per studiare",
-          action: "Inizia il quiz",
-        },
+      seenary: {
+        title: "Seenary",
+        desktopBrief: "Film, serie e anime in un unico diario.",
+        description:
+          "Un unico diario per film, serie TV e anime: segna a che episodio sei arrivato, dai un voto e scrivi cosa ne pensi. Disponibile in più lingue.",
       },
-    },
-    skills: {
-      more: "Altre tecnologie",
-      eyebrow: "Competenze",
-      title: "Stack tecnologico",
-      subtitle: "Le tecnologie su cui lavoro ogni giorno, organizzate per area. Quelle con numero filtrano direttamente i progetti sopra.",
-      coreLabel: "Core",
-      activeFilterPrefix: "Filtro stack",
-      clearFilter: "Rimuovi filtro",
-      groups: [
-        {
-          id: "backend",
-          title: "Backend & Architetture",
-          summary: "Microservizi, API REST, integrazioni asincrone e persistenza affidabile.",
-          core: ["Java", "Spring Boot", "Node.js", "REST API"],
-          secondary: ["JPA/Hibernate", "Feign", "JMS / Service Bus", "Microservices", "Python", "Ruby on Rails", "Rust"],
-        },
-        {
-          id: "frontend",
-          title: "Frontend & Product",
-          summary: "Interfacce web reattive, applicazioni desktop/mobile e grafica interattiva.",
-          core: ["TypeScript", "React", "Next.js", "Angular"],
-          secondary: ["JavaScript", "React Native", "Expo", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
-        },
-        {
-          id: "dataAi",
-          title: "Database, Data & AI",
-          summary: "Modellazione relazionale e NoSQL, data analytics e modelli di machine learning.",
-          core: ["PostgreSQL", "SQL Server", "MongoDB", "Python"],
-          secondary: ["TensorFlow", "Machine Learning", "Data Analysis", "Supabase"],
-        },
-        {
-          id: "cloud",
-          title: "Cloud, Edge & Delivery",
-          summary: "Deploy continui, containerizzazione, edge computing e lavoro in team Agile.",
-          core: ["Azure", "AWS", "Cloudflare", "CI/CD"],
-          secondary: ["Azure DevOps", "Docker", "Git", "Agile/Scrum"],
-        },
-      ],
-    },
-    about: {
-      eyebrow: "Profilo",
-      title: "Dal problema al prodotto.",
-      intro:
-        "Unisco solide basi in Ingegneria Informatica e AI a un approccio pragmatico: codice pulito, scelte architetturali chiare e attenzione reale all'esperienza d'uso.",
-      educationTitle: "Formazione",
-      education: [
-        {
-          degree: "Laurea Magistrale in Ingegneria Informatica",
-          detail: "Artificial Intelligence & Data Analytics · Polytechnic University of Turin",
-        },
-        {
-          degree: "Laurea in Informatica",
-          detail: "Università degli Studi di Ferrara",
-        },
-      ],
-    },
-    contact: {
-      eyebrow: "Contatti",
-      title: "Costruiamo qualcosa di solido",
-      subtitle:
-        "Disponibile per collaborazioni tecniche, consulenza backend/full-stack e nuove sfide ingegneristiche.",
-      closingTitle: "Hai un progetto in mente?",
-      closingSubtitle: "Raccontami di cosa hai bisogno e ne parliamo.",
-      emailValue: "taiwo.o.solomon@gmail.com",
-      primaryCta: "Scrivimi via email",
-      copyCta: "Copia indirizzo",
-      copiedCta: "Indirizzo copiato",
-    },
-    command: {
-      title: "Azioni rapide",
-      placeholder: "Cerca un progetto, una tecnologia o un'azione...",
-      empty: "Nessuna azione trovata.",
-      close: "Chiudi azioni rapide",
-      groups: {
-        actions: "Azioni",
-        navigation: "Navigazione",
-        projects: "Progetti",
+      eventfinder: {
+        title: "EventFinder",
+        desktopBrief: "Trova eventi per città e data, senza duplicati.",
+        description:
+          "Cerca cosa fare in una città e in una data. Raccoglie gli eventi da più fonti e toglie i doppioni, così ogni appuntamento compare una volta sola.",
       },
-      items: {
-        copyEmail: "Copia email",
-        toggleTheme: "Cambia tema",
-        toggleLanguage: "Switch to English",
-        resetFilter: "Mostra tutti i progetti",
+      isHormuzOpen: {
+        title: "Is Hormuz Open",
+        desktopBrief: "Lo Stretto di Hormuz è aperto? Risposta e fonte.",
+        description:
+          "Una sola domanda, una risposta immediata: lo Stretto di Hormuz è aperto? Con la fonte accanto, per poterla verificare.",
       },
-    },
-    backToTop: "Torna su",
-    footer: {
-      shortcutHint: "Premi ⌘K per azioni rapide",
+      exobabel: {
+        title: "Exobabel",
+        desktopBrief:
+          "Cerca esopianeti nei dati astronomici con il machine learning.",
+        description:
+          "Esplora i dati astronomici e scopri come un modello di machine learning riconosce i possibili esopianeti, in pochi clic.",
+      },
+      securityQuiz: {
+        title: "Quiz Sicurezza dei Sistemi Informativi",
+        shortTitle: "Quiz sicurezza",
+        desktopBrief: "73 domande commentate per l'esame, anche offline.",
+        description:
+          "73 domande commentate, tratte da prove reali, per prepararti all'esame di Sicurezza dei Sistemi Informativi. In cinque lingue, installabile e utilizzabile anche offline.",
+      },
     },
   },
-
   en: {
     nav: {
       skip: "Skip to content",
-      menu: "Open or close menu",
-      navigation: "Main navigation",
-      languageLabel: "Passa a italiano",
-      projects: "Projects",
-      skills: "Skills",
-      about: "Profile",
-      contact: "Contact",
-      cta: "Let's talk",
-      more: "Settings",
       language: "Language",
       theme: "Theme",
       themeSystem: "System",
       themeLight: "Light",
       themeDark: "Dark",
-      quickActions: "Quick actions",
+      projects: "Projects",
     },
-    hero: {
-      badge: "Available for work",
-      headline: ["Solid architectures.", "Polished products."],
-      name: "Solomon Taiwo",
-      role: "Software Engineer · Full Stack",
-      description: "I build web applications, from Java APIs and React or Angular interfaces to cloud deployment.",
-      primaryCta: "Explore projects",
-      copyEmail: "Copy email",
-      emailCopied: "Email copied",
-      imageAlt: "Professional portrait of Solomon Taiwo",
-      openPhoto: "Open photo",
-      closePhoto: "Close photo",
-      stats: {
-        liveProducts: "Live products",
+    email: "taiwo.o.solomon@gmail.com",
+    write: "Email me",
+    selected: "Selected projects",
+    all: "All",
+    less: "Show less",
+    details: "Details",
+    items: {
+      miralia: {
+        title: "Miralia",
+        desktopBrief: "One work of art a day, on web, iOS and Android.",
+        description:
+          "Every day a painting, sculpture or print with its story, details to explore by zooming in, and questions that train your eye. Over 4,000 works from the great museums, in eight languages, on web, iOS and Android.",
       },
-      focusItems: [
-        {
-          label: "Backend",
-          value: "Java & Spring Boot microservices, REST APIs, JMS messaging",
-        },
-        {
-          label: "Frontend",
-          value: "React, Next.js, Angular web apps & Tauri cross-platform apps",
-        },
-        {
-          label: "Data & Cloud",
-          value: "PostgreSQL, SQL Server, MongoDB, Python/ML, Azure, AWS, Cloudflare",
-        },
-      ],
-    },
-    projects: {
-      close: "Close",
-      previous: "Previous project",
-      next: "Next project",
-      group: "Group projects",
-      usedWith: "Built with {tech}",
-      clearTech: "Remove filter",
-      filters: {
-        all: "All",
-        product: "Products",
-        tool: "Tools",
-        experiment: "Experiments",
+      goNoGo: {
+        title: "Go-No-Go",
+        desktopBrief:
+          "Design a satellite and launch it with up to three other players.",
+        description:
+          "From mission goals to the CubeSat, from orbit to launch: an educational space mission simulator you play in the browser, solo or in a team of up to four.",
       },
-      kindOne: {
-        product: "Product",
-        tool: "Tool",
-        experiment: "Experiment",
+      ducat: {
+        title: "Ducat",
+        desktopBrief: "Expenses and budgets across devices.",
+        description:
+          "Log an expense in seconds, keep an eye on your budget and recurring costs, and see where your money goes. It works offline and without an account, on web, phone and computer.",
       },
-      items: {
-        miralia: {
-          title: "Miralia",
-          brief: "Learn to look at art: one work a day, details to discover and quizzes.",
-          desktopBrief: "One work of art a day, on web, iOS and Android.",
-          description: "Every day a painting, sculpture or print with its story, details to explore by zooming in, and questions that train your eye. Over 4,000 works from the great museums, in eight languages, on web, iOS and Android.",
-          cta: "To get started",
-          action: "Discover today's artwork",
-        },
-        goNoGo: {
-          title: "Go-No-Go",
-          brief: "Design a satellite and launch it with up to three other players.",
-          desktopBrief: "Design a satellite and launch it with up to three other players.",
-          description: "From mission goals to the CubeSat, from orbit to launch: an educational space mission simulator you play in the browser, solo or in a team of up to four.",
-          cta: "To play",
-          action: "Launch your satellite",
-        },
-        ducat: {
-          title: "Ducat",
-          brief: "Track expenses offline and check your remaining budget.",
-          desktopBrief: "Expenses and budgets across devices.",
-          description: "Log an expense in seconds, keep an eye on your budget and recurring costs, and see where your money goes. It works offline and without an account, on web, phone and computer.",
-          cta: "To get started",
-          action: "Log your first expense",
-        },
-        seenary: {
-          title: "Seenary",
-          brief: "Keep track of films, TV series and anime, episode by episode.",
-          desktopBrief: "Films, series and anime in one diary.",
-          description: "One diary for films, TV series and anime: note which episode you're on, rate it and write what you think. Available in several languages.",
-          cta: "To get started",
-          action: "Open your diary",
-        },
-        eventfinder: {
-          title: "EventFinder",
-          brief: "Find events by city and date without duplicate listings.",
-          desktopBrief: "Find events by city and date, no duplicates.",
-          description: "Search for things to do in a city on a given date. It gathers events from several sources and removes the duplicates, so every event appears only once.",
-          cta: "To go out",
-          action: "Find an event",
-        },
-        isHormuzOpen: {
-          title: "Is Hormuz Open",
-          brief: "Check whether the Strait of Hormuz is open and consult the source.",
-          desktopBrief: "Is the Strait of Hormuz open? Answer and source.",
-          description: "One question, one instant answer: is the Strait of Hormuz open? With the source right next to it, so you can verify it.",
-          cta: "To find out",
-          action: "Check now",
-        },
-        exobabel: {
-          title: "Exobabel",
-          brief: "Explore astronomical data and identify exoplanet candidates with machine learning.",
-          desktopBrief: "Look for exoplanets in astronomical data with machine learning.",
-          description: "Explore astronomical data and see how a machine learning model spots possible exoplanets, in a few clicks.",
-          cta: "For the curious",
-          action: "Search for an exoplanet",
-        },
-        securityQuiz: {
-          title: "Information Systems Security Quiz",
-          shortTitle: "Security quiz",
-          brief: "Practise with 73 questions and explanations in five languages, even offline.",
-          desktopBrief: "73 explained questions for the exam, even offline.",
-          description: "73 explained questions, drawn from real exams, to prepare for the Information Systems Security exam. In five languages, installable and usable offline.",
-          cta: "To study",
-          action: "Start the quiz",
-        },
+      seenary: {
+        title: "Seenary",
+        desktopBrief: "Films, series and anime in one diary.",
+        description:
+          "One diary for films, TV series and anime: note which episode you're on, rate it and write what you think. Available in several languages.",
       },
-    },
-    skills: {
-      more: "More technologies",
-      eyebrow: "Skills",
-      title: "Technical stack",
-      subtitle: "Technologies I work with across the stack. Items showing a count filter the matching projects above.",
-      coreLabel: "Core",
-      activeFilterPrefix: "Stack filter",
-      clearFilter: "Clear filter",
-      groups: [
-        {
-          id: "backend",
-          title: "Backend & Architecture",
-          summary: "Microservices, REST APIs, asynchronous integrations, and reliable persistence.",
-          core: ["Java", "Spring Boot", "Node.js", "REST API"],
-          secondary: ["JPA/Hibernate", "Feign", "JMS / Service Bus", "Microservices", "Python", "Ruby on Rails", "Rust"],
-        },
-        {
-          id: "frontend",
-          title: "Frontend & Product",
-          summary: "Reactive web interfaces, cross-platform desktop/mobile apps, and interactive UI.",
-          core: ["TypeScript", "React", "Next.js", "Angular"],
-          secondary: ["JavaScript", "React Native", "Expo", "Vue.js", "Quasar", "Tauri", "Three.js", "PWA"],
-        },
-        {
-          id: "dataAi",
-          title: "Database, Data & AI",
-          summary: "Relational & NoSQL modeling, data analytics, and machine learning pipelines.",
-          core: ["PostgreSQL", "SQL Server", "MongoDB", "Python"],
-          secondary: ["TensorFlow", "Machine Learning", "Data Analysis", "Supabase"],
-        },
-        {
-          id: "cloud",
-          title: "Cloud, Edge & Delivery",
-          summary: "Continuous delivery, containerization, edge computing, and Agile workflows.",
-          core: ["Azure", "AWS", "Cloudflare", "CI/CD"],
-          secondary: ["Azure DevOps", "Docker", "Git", "Agile/Scrum"],
-        },
-      ],
-    },
-    about: {
-      eyebrow: "Profile",
-      title: "From problem to product.",
-      intro:
-        "I pair strong foundations in Computer Engineering and AI with a pragmatic mindset: clean code, clear architectural trade-offs, and genuine care for user experience.",
-      educationTitle: "Education",
-      education: [
-        {
-          degree: "Master's Degree in Computer Engineering",
-          detail: "Artificial Intelligence & Data Analytics · Polytechnic University of Turin",
-        },
-        {
-          degree: "Bachelor's Degree in Computer Science",
-          detail: "University of Ferrara",
-        },
-      ],
-    },
-    contact: {
-      eyebrow: "Contact",
-      title: "Let's build something solid",
-      subtitle:
-        "Available for engineering collaborations, backend/full-stack consulting, and meaningful technical challenges.",
-      closingTitle: "Have a project in mind?",
-      closingSubtitle: "Tell me what you need and let's talk it through.",
-      emailValue: "taiwo.o.solomon@gmail.com",
-      primaryCta: "Email me",
-      copyCta: "Copy address",
-      copiedCta: "Address copied",
-    },
-    command: {
-      title: "Quick actions",
-      placeholder: "Search a project, technology, or action...",
-      empty: "No matching actions.",
-      close: "Close quick actions",
-      groups: {
-        actions: "Actions",
-        navigation: "Navigation",
-        projects: "Projects",
+      eventfinder: {
+        title: "EventFinder",
+        desktopBrief: "Find events by city and date, no duplicates.",
+        description:
+          "Search for things to do in a city on a given date. It gathers events from several sources and removes the duplicates, so every event appears only once.",
       },
-      items: {
-        copyEmail: "Copy email",
-        toggleTheme: "Toggle theme",
-        toggleLanguage: "Passa a italiano",
-        resetFilter: "Show all projects",
+      isHormuzOpen: {
+        title: "Is Hormuz Open",
+        desktopBrief: "Is the Strait of Hormuz open? Answer and source.",
+        description:
+          "One question, one instant answer: is the Strait of Hormuz open? With the source right next to it, so you can verify it.",
       },
-    },
-    backToTop: "Back to top",
-    footer: {
-      shortcutHint: "Press ⌘K for quick actions",
+      exobabel: {
+        title: "Exobabel",
+        desktopBrief:
+          "Look for exoplanets in astronomical data with machine learning.",
+        description:
+          "Explore astronomical data and see how a machine learning model spots possible exoplanets, in a few clicks.",
+      },
+      securityQuiz: {
+        title: "Information Systems Security Quiz",
+        shortTitle: "Security quiz",
+        desktopBrief: "73 explained questions for the exam, even offline.",
+        description:
+          "73 explained questions, drawn from real exams, to prepare for the Information Systems Security exam. In five languages, installable and usable offline.",
+      },
     },
   },
 };
