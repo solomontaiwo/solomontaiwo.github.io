@@ -341,29 +341,160 @@ footer div {
   }
 }
 
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  margin: 0 0.65em 0.12em 0.12em;
+  transform: rotate(-45deg);
+}
+details[open] summary::before {
+  transform: rotate(45deg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  a,
-  button,
-  summary {
-    transition:
-      color 160ms,
-      text-decoration-color 160ms;
-  }
-  details[open] > p,
-  #gallery article:nth-child(n + 4) {
-    animation: reveal 220ms ease-out;
+  html {
+    scroll-behavior: smooth;
   }
   @keyframes reveal {
     from {
       opacity: 0;
-      transform: translateY(5px);
+      transform: translateY(12px);
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  h1 {
+    clip-path: inset(-0.12em -0.1em -0.08em);
+  }
+  h1 span {
+    display: block;
+    animation: rise 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .bio {
+    animation: reveal 400ms ease-out 90ms backwards;
+  }
+  #education {
+    --delay: 140ms;
+  }
+  #gallery article:nth-child(3n + 2) {
+    --delay: 70ms;
+  }
+  #gallery article:nth-child(3n) {
+    --delay: 140ms;
+  }
+  .pending-reveal:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .revealed:not(:focus-within) {
+    transition:
+      opacity 400ms ease-out var(--delay, 0ms),
+      transform 400ms ease-out var(--delay, 0ms);
+  }
+
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 260ms ease,
+      opacity 180ms ease,
+      content-visibility 260ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  summary::before,
+  label svg {
+    transition: transform 220ms ease;
+  }
+  label:is(:hover, :focus-within) svg {
+    transform: rotate(35deg);
+  }
+  button,
+  summary {
+    transition: transform 140ms ease;
+  }
+  button:active,
+  summary:active {
+    transform: scale(0.96);
+  }
+
+  nav a,
+  footer a,
+  header > a,
+  .toolbar button,
+  article h3 span {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px
+      no-repeat;
+    transition:
+      background-size 240ms ease,
+      transform 140ms ease;
+  }
+  article a {
+    text-decoration: none;
+  }
+  article h3 span,
+  footer a,
+  header > a {
+    background-size: 24px 1px;
+  }
+  .toolbar button {
+    background-position: left calc(50% + 0.8em);
+  }
+  :is(nav a, footer a, header > a, .toolbar button):is(:hover, :focus-visible),
+  article a:is(:hover, :focus-visible) h3 span {
+    background-size: 100% 1px;
+    text-decoration: none;
+  }
+
+  :root[data-transition="language"]::view-transition-group(root) {
+    animation-duration: 180ms;
+  }
+  :root[data-transition="theme"]::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-transition="theme"]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: expand 480ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+  @keyframes expand {
+    from {
+      clip-path: circle(0 at var(--origin));
+    }
+    to {
+      clip-path: circle(var(--radius) at var(--origin));
     }
   }
 }
-
 @media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .preview {
-    transition: box-shadow 250ms ease;
+    transition:
+      box-shadow 250ms ease,
+      transform 220ms ease-out;
+  }
+  .preview:hover {
+    transform: perspective(900px) rotateX(calc(var(--dy, 0) * -4deg))
+      rotateY(calc(var(--dx, 0) * 4deg));
   }
   .preview::after {
     content: "";
@@ -379,7 +510,7 @@ footer div {
     transition: opacity 200ms ease;
   }
   .preview img {
-    transition: transform 420ms ease-out;
+    transition: transform 260ms ease-out;
   }
   .preview:hover::after {
     opacity: 1;
@@ -388,6 +519,10 @@ footer div {
     box-shadow: 0 6px 24px color-mix(in srgb, var(--ink) 15%, transparent);
   }
   article a:is(:hover, :focus-visible) img {
-    transform: scale(1.025);
+    transform: scale(1.035);
+  }
+  article a .preview:hover img {
+    transform: translate(calc(var(--dx, 0) * -2%), calc(var(--dy, 0) * -2%))
+      scale(1.035);
   }
 }

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import { translations } from "./translations";
+import { changePreference, moveGlow, useReveals } from "./motion";
 import "./App.css";
 
 const projectCatalog = [
@@ -86,17 +87,6 @@ function imageProps(project, sizes) {
     sizes,
   };
 }
-function moveGlow(event) {
-  if (
-    event.pointerType !== "mouse" ||
-    !matchMedia("(prefers-reduced-motion: no-preference)").matches
-  )
-    return;
-  const { style } = event.currentTarget;
-  style.setProperty("--x", event.nativeEvent.offsetX + "px");
-  style.setProperty("--y", event.nativeEvent.offsetY + "px");
-}
-
 export default function App() {
   const { language, setLanguage } = useLanguage();
   const t = translations[language];
@@ -107,7 +97,7 @@ export default function App() {
     } catch {}
     return "system";
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     function sync() {
       document.documentElement.dataset.theme =
@@ -122,6 +112,7 @@ export default function App() {
     return () => media.removeEventListener("change", sync);
   }, [theme]);
   const [all, setAll] = useState(false);
+  useReveals(all);
   const email = t.email;
   return (
     <>
@@ -140,7 +131,13 @@ export default function App() {
               key={lang}
               lang={lang}
               aria-pressed={lang === language}
-              onClick={() => setLanguage(lang)}
+              onClick={() => {
+                changePreference(
+                  () => setLanguage(lang),
+                  null,
+                  language === lang,
+                );
+              }}
             >
               {lang.toUpperCase()}
             </button>
@@ -161,7 +158,20 @@ export default function App() {
           <select
             aria-label={t.nav.theme}
             value={theme}
-            onChange={(e) => setTheme(e.target.value)}
+            onChange={(event) => {
+              const { value } = event.currentTarget;
+              const resolved =
+                value === "system"
+                  ? matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light"
+                  : value;
+              changePreference(
+                () => setTheme(value),
+                event.currentTarget,
+                resolved === document.documentElement.dataset.theme,
+              );
+            }}
           >
             <option value="system">{t.nav.themeSystem}</option>
             <option value="light">{t.nav.themeLight}</option>
@@ -174,7 +184,9 @@ export default function App() {
           <div>
             <p className="role">Software Engineer</p>
             <h1>
-              Solomon <em>Taiwo</em>
+              <span>
+                Solomon <em>Taiwo</em>
+              </span>
             </h1>
             <p className="bio">{t.bio}</p>
           </div>
@@ -206,7 +218,7 @@ export default function App() {
                 const item = t.items[project.id];
                 return (
                   <article key={project.id}>
-                    <a href={project.link}>
+                    <a href={project.link} target="_blank" rel="noopener noreferrer">
                       <span className="preview" onPointerMove={moveGlow}>
                         <img
                           {...imageProps(
@@ -217,7 +229,9 @@ export default function App() {
                           loading={i ? "lazy" : "eager"}
                         />
                       </span>
-                      <h3>{item.title}</h3>
+                      <h3>
+                        <span>{item.title}</span>
+                      </h3>
                     </a>
                     <p>{item.desktopBrief}</p>
                     <details>

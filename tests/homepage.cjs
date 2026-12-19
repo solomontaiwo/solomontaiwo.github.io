@@ -67,6 +67,10 @@ const fs = require("node:fs");
       );
       await page.locator(".toolbar button").click();
       assert.equal(await page.locator("article").count(), 8);
+      assert.equal(
+        await page.locator('article a[target="_blank"][rel~="noopener"]').count(),
+        8,
+      );
       await page.evaluate(() =>
         Promise.all(
           Array.from(document.images, (img) => {
@@ -114,7 +118,13 @@ const fs = require("node:fs");
       await page.close();
       console.log(width, "OK");
     }
-    const desktop = await browser.newPage({ reducedMotion: "no-preference" });
+    const desktop = await browser.newPage({
+      reducedMotion: "no-preference",
+      locale: "en",
+      colorScheme: "light",
+    });
+    const motionErrors = [];
+    desktop.on("pageerror", (error) => motionErrors.push(error.message));
     await desktop.goto(process.env.SITE_URL || "http://127.0.0.1:3000/");
     const preview = desktop.locator(".preview").first();
     await preview.hover({ position: { x: 60, y: 40 } });
@@ -127,6 +137,24 @@ const fs = require("node:fs");
         getComputedStyle(document.querySelector(".preview"), "::after")
           .opacity === "1",
     );
+    await desktop.waitForSelector("article.revealed");
+    const summary = desktop.locator("article summary").first();
+    await summary.press("Enter");
+    await desktop.waitForSelector("article details[open]");
+    await summary.press("Enter");
+    await desktop.waitForSelector("article details:not([open])");
+    await desktop.locator("select").evaluate((select) => {
+      for (const value of ["dark", "light", "dark"]) {
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    await desktop.waitForSelector(
+      "html[data-theme=dark]:not([data-transition])",
+    );
+    await desktop.getByText("IT", { exact: true }).click();
+    await desktop.waitForSelector("html[lang=it]:not([data-transition])");
+    assert.deepEqual(motionErrors, []);
     await desktop.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(
       await preview.evaluate((el) => getComputedStyle(el, "::after").content),
