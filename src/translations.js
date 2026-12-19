@@ -68,6 +68,65 @@ export const translations = {
           "73 domande commentate, tratte da prove reali, per prepararti all'esame di Sicurezza dei Sistemi Informativi. In cinque lingue, installabile e utilizzabile anche offline.",
       },
     },
+    bio: "Progetto sistemi software e interfacce per web, mobile e desktop. Mi interessa rendere accessibili argomenti complessi.",
+    educationTitle: "Formazione",
+    education: [
+      {
+        degree: "Laurea Magistrale in Ingegneria Informatica",
+        detail:
+          "Artificial Intelligence & Data Analytics · Politecnico di Torino",
+      },
+      {
+        degree: "Laurea in Informatica",
+        detail: "Università degli Studi di Ferrara",
+      },
+    ],
+    skillsTitle: "Competenze",
+    more: "Altre tecnologie",
+    groups: [
+      {
+        title: "Backend & Architetture",
+        core: ["Java", "Spring Boot", "Node.js", "REST API"],
+        secondary: [
+          "JPA/Hibernate",
+          "Feign",
+          "JMS / Service Bus",
+          "Microservices",
+          "Python",
+          "Ruby on Rails",
+          "Rust",
+        ],
+      },
+      {
+        title: "Frontend & Product",
+        core: ["TypeScript", "React", "Next.js", "Angular"],
+        secondary: [
+          "JavaScript",
+          "React Native",
+          "Expo",
+          "Vue.js",
+          "Quasar",
+          "Tauri",
+          "Three.js",
+          "PWA",
+        ],
+      },
+      {
+        title: "Database, Data & AI",
+        core: ["PostgreSQL", "SQL Server", "MongoDB", "Python"],
+        secondary: [
+          "TensorFlow",
+          "Machine Learning",
+          "Data Analysis",
+          "Supabase",
+        ],
+      },
+      {
+        title: "Cloud, Edge & Delivery",
+        core: ["Azure", "AWS", "Cloudflare", "CI/CD"],
+        secondary: ["Azure DevOps", "Docker", "Git", "Agile/Scrum"],
+      },
+    ],
   },
   en: {
     nav: {
@@ -138,5 +197,64 @@ export const translations = {
           "73 explained questions, drawn from real exams, to prepare for the Information Systems Security exam. In five languages, installable and usable offline.",
       },
     },
+    bio: "I design software systems and build interfaces for web, mobile and desktop. I enjoy making complex subjects approachable.",
+    educationTitle: "Education",
+    education: [
+      {
+        degree: "Master's Degree in Computer Engineering",
+        detail:
+          "Artificial Intelligence & Data Analytics · Polytechnic University of Turin",
+      },
+      {
+        degree: "Bachelor's Degree in Computer Science",
+        detail: "University of Ferrara",
+      },
+    ],
+    skillsTitle: "Skills",
+    more: "More technologies",
+    groups: [
+      {
+        title: "Backend & Architecture",
+        core: ["Java", "Spring Boot", "Node.js", "REST API"],
+        secondary: [
+          "JPA/Hibernate",
+          "Feign",
+          "JMS / Service Bus",
+          "Microservices",
+          "Python",
+          "Ruby on Rails",
+          "Rust",
+        ],
+      },
+      {
+        title: "Frontend & Product",
+        core: ["TypeScript", "React", "Next.js", "Angular"],
+        secondary: [
+          "JavaScript",
+          "React Native",
+          "Expo",
+          "Vue.js",
+          "Quasar",
+          "Tauri",
+          "Three.js",
+          "PWA",
+        ],
+      },
+      {
+        title: "Database, Data & AI",
+        core: ["PostgreSQL", "SQL Server", "MongoDB", "Python"],
+        secondary: [
+          "TensorFlow",
+          "Machine Learning",
+          "Data Analysis",
+          "Supabase",
+        ],
+      },
+      {
+        title: "Cloud, Edge & Delivery",
+        core: ["Azure", "AWS", "Cloudflare", "CI/CD"],
+        secondary: ["Azure DevOps", "Docker", "Git", "Agile/Scrum"],
+      },
+    ],
   },
 };

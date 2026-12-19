@@ -47,6 +47,14 @@ const fs = require("node:fs");
         waitUntil: "load",
       });
       await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator("#education strong").count(), 2);
+      assert.equal(
+        await page.locator("#education h2").innerText(),
+        "Formazione",
+      );
+      assert.equal(await page.locator("#skills h3").count(), 4);
+      await page.locator("#skills summary").first().click();
+      assert(await page.locator("#skills details p").first().isVisible());
       assert.equal(await page.locator("article").count(), 3);
       assert.equal(await page.locator("h3").first().innerText(), "Miralia");
       assert.equal(
@@ -55,7 +63,7 @@ const fs = require("node:fs");
           .evaluate(
             (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
           ),
-        width <= 620 ? 1 : 2,
+        width <= 620 ? 1 : width < 960 ? 2 : 3,
       );
       await page.locator(".toolbar button").click();
       assert.equal(await page.locator("article").count(), 8);
@@ -79,7 +87,19 @@ const fs = require("node:fs");
       await page.selectOption("select", "dark");
       await page.reload();
       await page.waitForSelector("html[lang=en][data-theme=dark] h1");
-      assert.equal(await page.locator("h2").innerText(), "Selected projects");
+      assert.equal(
+        await page.locator("#heading").innerText(),
+        "Selected projects",
+      );
+      assert.equal(
+        await page.locator("#education h2").innerText(),
+        "Education",
+      );
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
       await page.selectOption("select", "light");
       await page.waitForSelector("html[data-theme=light] h1");
       await page.selectOption("select", "system");
@@ -94,6 +114,31 @@ const fs = require("node:fs");
       await page.close();
       console.log(width, "OK");
     }
+    const desktop = await browser.newPage({ reducedMotion: "no-preference" });
+    await desktop.goto(process.env.SITE_URL || "http://127.0.0.1:3000/");
+    const preview = desktop.locator(".preview").first();
+    await preview.hover({ position: { x: 60, y: 40 } });
+    assert.equal(
+      await preview.evaluate((el) => el.style.getPropertyValue("--x")),
+      "60px",
+    );
+    await desktop.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector(".preview"), "::after")
+          .opacity === "1",
+    );
+    await desktop.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(
+      await preview.evaluate((el) => getComputedStyle(el, "::after").content),
+      "none",
+    );
+    assert.equal(
+      await preview
+        .locator("img")
+        .evaluate((el) => getComputedStyle(el).transform),
+      "none",
+    );
+    await desktop.close();
   } finally {
     await browser.close();
   }

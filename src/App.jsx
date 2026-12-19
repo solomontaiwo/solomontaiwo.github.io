@@ -86,6 +86,17 @@ function imageProps(project, sizes) {
     sizes,
   };
 }
+function moveGlow(event) {
+  if (
+    event.pointerType !== "mouse" ||
+    !matchMedia("(prefers-reduced-motion: no-preference)").matches
+  )
+    return;
+  const { style } = event.currentTarget;
+  style.setProperty("--x", event.nativeEvent.offsetX + "px");
+  style.setProperty("--y", event.nativeEvent.offsetY + "px");
+}
+
 export default function App() {
   const { language, setLanguage } = useLanguage();
   const t = translations[language];
@@ -114,10 +125,14 @@ export default function App() {
   const email = t.email;
   return (
     <>
-      <a className="skip" href="#projects">
+      <a className="skip" href="#main">
         {t.nav.skip}
       </a>
       <header>
+        <nav>
+          <a href="#projects">{t.nav.projects}</a>
+          <a href="#skills">{t.skillsTitle}</a>
+        </nav>
         <a href={"mailto:" + email}>{t.write}</a>
         <div role="group" aria-label={t.nav.language}>
           {["it", "en"].map((lang) => (
@@ -154,12 +169,24 @@ export default function App() {
           </select>
         </label>
       </header>
-      <main>
+      <main id="main">
         <div className="intro">
-          <h1>
-            Solomon <em>Taiwo</em>
-          </h1>
-          <p>Software Engineer</p>
+          <div>
+            <p className="role">Software Engineer</p>
+            <h1>
+              Solomon <em>Taiwo</em>
+            </h1>
+            <p className="bio">{t.bio}</p>
+          </div>
+          <section id="education">
+            <h2>{t.educationTitle}</h2>
+            {t.education.map(({ degree, detail }) => (
+              <div key={degree}>
+                <strong>{degree}</strong>
+                <p>{detail}</p>
+              </div>
+            ))}
+          </section>
         </div>
         <section id="projects" aria-labelledby="heading">
           <div className="toolbar">
@@ -180,16 +207,16 @@ export default function App() {
                 return (
                   <article key={project.id}>
                     <a href={project.link}>
-                      <img
-                        {...imageProps(
-                          project,
-                          i === 0
-                            ? "(min-width: 1080px) 960px, 90vw"
-                            : "(max-width: 620px) 90vw, (min-width: 1080px) 464px, 43vw",
-                        )}
-                        alt=""
-                        loading={i ? "lazy" : "eager"}
-                      />
+                      <span className="preview" onPointerMove={moveGlow}>
+                        <img
+                          {...imageProps(
+                            project,
+                            "(max-width: 620px) 90vw, (max-width: 959px) 44vw, (min-width: 1400px) 400px, 30vw",
+                          )}
+                          alt=""
+                          loading={i ? "lazy" : "eager"}
+                        />
+                      </span>
                       <h3>{item.title}</h3>
                     </a>
                     <p>{item.desktopBrief}</p>
@@ -201,6 +228,21 @@ export default function App() {
                   </article>
                 );
               })}
+          </div>
+        </section>
+        <section id="skills">
+          <h2>{t.skillsTitle}</h2>
+          <div className="areas">
+            {t.groups.map((group) => (
+              <div key={group.title}>
+                <h3>{group.title}</h3>
+                <p>{group.core.join(" · ")}</p>
+                <details>
+                  <summary>{t.more}</summary>
+                  <p>{group.secondary.join(" · ")}</p>
+                </details>
+              </div>
+            ))}
           </div>
         </section>
       </main>

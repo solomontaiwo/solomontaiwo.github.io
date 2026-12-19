@@ -1,25 +1,25 @@
 :root {
   color-scheme: light;
-  --bg: #f5f3ea;
-  --ink: #27382c;
-  --accent: #52683d;
-  --muted: #665b50;
-  --line: #c9c6b9;
+  --bg: #fafafa;
+  --ink: #171717;
+  --accent: #454545;
+  --muted: #565656;
+  --line: #d6d6d6;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #22241f;
-  --ink: #f6f1e4;
-  --accent: #bed1a7;
-  --muted: #d0ccbf;
-  --line: #515448;
+  --bg: #151515;
+  --ink: #f5f5f5;
+  --accent: #cccccc;
+  --muted: #b5b5b5;
+  --line: #383838;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0 auto;
-  width: min(88%, 960px);
+  width: min(90%, 1240px);
   background: var(--bg);
   color: var(--ink);
   font:
@@ -38,7 +38,8 @@ footer div {
 header {
   justify-content: flex-end;
   gap: 12px;
-  padding-top: clamp(12px, 3vw, 32px);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
 }
 header,
 footer,
@@ -65,7 +66,7 @@ summary {
   text-decoration-color: currentColor;
 }
 :focus-visible,
-label:focus-within {
+label:has(select:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -110,8 +111,11 @@ select {
   font-size: 1rem;
 }
 .intro {
-  text-align: center;
-  padding: clamp(54px, 8vw, 95px) 0 clamp(58px, 9vw, 108px);
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 6%;
+  align-items: center;
+  padding: clamp(36px, 4vw, 60px) 0;
 }
 h1,
 h2,
@@ -122,7 +126,7 @@ p {
 }
 h1 {
   font:
-    clamp(2.35rem, 10vw, 6.6rem)/1.07 Georgia,
+    clamp(2.35rem, 6.2vw, 5.4rem)/1.07 Georgia,
     serif;
   letter-spacing: -0.065em;
 }
@@ -133,42 +137,104 @@ p,
 h2 {
   color: var(--muted);
 }
-.intro p {
-  font-size: clamp(1rem, 2.4vw, 1.35rem);
+nav {
+  display: flex;
+  gap: 24px;
+  margin-right: auto;
+}
+nav a {
+  text-decoration: none;
+  color: var(--ink);
+}
+nav a:hover {
+  text-decoration: underline;
+}
+section {
+  scroll-margin-top: 20px;
+}
+.role {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.bio {
   margin-top: 16px;
+  max-width: 58ch;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.55;
 }
 h2 {
-  font-size: inherit;
+  font:
+    clamp(1.65rem, 2.4vw, 2rem)/1.2 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  color: var(--ink);
 }
-.toolbar {
-  margin-bottom: 10px;
+#education {
+  padding-left: clamp(24px, 3vw, 44px);
+  border-left: 1px solid var(--line);
+}
+#education div {
+  margin-top: 16px;
+}
+#education p {
+  font-size: 0.94rem;
+  margin-top: 3px;
+}
+#education strong {
+  font-weight: 500;
+}
+.toolbar,
+#skills {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  margin-bottom: 20px;
+}
+#skills {
+  margin-top: 36px;
+}
+.areas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+.areas h3 {
+  font:
+    500 1rem/1.5 Arial,
+    sans-serif;
+  letter-spacing: normal;
+  color: var(--accent);
+}
+.areas p {
+  font-size: 0.94rem;
 }
 #gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px 32px;
-}
-article:first-child {
-  grid-column: 1/-1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 26px;
 }
 article a {
   display: block;
   color: inherit;
 }
-img {
+.preview {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  margin-bottom: 16px;
+}
+.preview img {
+  pointer-events: none;
   display: block;
   width: 100%;
   aspect-ratio: 1.65;
   object-fit: cover;
-  border-radius: 4px;
-  margin-bottom: 16px;
 }
-article:first-child img {
-  aspect-ratio: 2.55;
-}
+
 h3 {
   font:
-    clamp(1.6rem, 3.8vw, 2.35rem)/1.2 Georgia,
+    clamp(1.6rem, 2.4vw, 2rem)/1.2 Georgia,
     serif;
   letter-spacing: -0.04em;
   margin-bottom: 8px;
@@ -183,7 +249,7 @@ details p {
 }
 footer {
   border-top: 1px solid var(--line);
-  margin: 52px 0 0;
+  margin: 32px 0 0;
   padding: 32px 0 48px;
   flex-wrap: wrap;
   gap: 16px;
@@ -191,13 +257,51 @@ footer {
 footer div {
   gap: 20px;
 }
-@media (max-width: 620px) {
-  #gallery {
+
+@media (max-width: 959px) {
+  #gallery,
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .intro {
+    grid-template-columns: 1fr 1fr;
+    gap: 4%;
+  }
+}
+@media (max-width: 760px) {
+  .intro {
     grid-template-columns: 1fr;
     gap: 26px;
+    padding: 28px 0;
   }
-  article:first-child img {
-    aspect-ratio: 1.7;
+  h1 {
+    font-size: clamp(2.5rem, 11vw, 4rem);
+  }
+  #education {
+    border: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+  #education h2 {
+    grid-column: 1/-1;
+  }
+  #education div {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 620px) {
+  #gallery,
+  .areas,
+  #education {
+    grid-template-columns: 1fr;
+  }
+  #gallery {
+    gap: 24px;
+  }
+  .areas {
+    gap: 14px;
   }
   header,
   footer,
@@ -206,5 +310,84 @@ footer div {
   }
   header {
     gap: 6px;
+    padding: 6px 0;
+  }
+  nav {
+    gap: 12px;
+  }
+  .toolbar {
+    padding-top: 12px;
+    margin-bottom: 12px;
+  }
+  .toolbar h2 {
+    font-size: 1.42rem;
+  }
+  #skills {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 460px) {
+  nav a:first-child {
+    display: none;
+  }
+}
+#education p {
+  text-wrap: balance;
+}
+@media (min-width: 621px) {
+  article > p,
+  .areas > div > p {
+    min-height: 3em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  summary {
+    transition:
+      color 160ms,
+      text-decoration-color 160ms;
+  }
+  details[open] > p,
+  #gallery article:nth-child(n + 4) {
+    animation: reveal 220ms ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .preview {
+    transition: box-shadow 250ms ease;
+  }
+  .preview::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 155px at var(--x, 50%) var(--y, 50%),
+      rgb(255 255 255 / 24%),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .preview img {
+    transition: transform 420ms ease-out;
+  }
+  .preview:hover::after {
+    opacity: 1;
+  }
+  article a:is(:hover, :focus-visible) .preview {
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--ink) 15%, transparent);
+  }
+  article a:is(:hover, :focus-visible) img {
+    transform: scale(1.025);
   }
 }
