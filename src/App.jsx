@@ -8,7 +8,7 @@ const projectCatalog = [
   {
     id: "miralia",
     image: "/images/projects/miralia/miralia.webp",
-    link: "https://miralia-5p6.pages.dev/",
+    link: "https://miralia.art/",
     tech: [
       "React Native",
       "Expo",
